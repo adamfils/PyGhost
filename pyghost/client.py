@@ -7,13 +7,45 @@ import requests
 
 from .exceptions import GhostAPIError, AuthenticationError, ValidationError, NotFoundError, RateLimitError
 from .posts import Posts
+from .pages import Pages
+from .tiers import Tiers
+from .newsletters import Newsletters
+from .offers import Offers
 
 
 class GhostClient:
     """
-    Main client for interacting with Ghost Admin API
+    Main client for interacting with Ghost Admin API.
 
     Handles authentication, request/response processing, and error handling.
+    Provides access to all Ghost Admin API modules including Posts, Pages,
+    Tiers, Newsletters, and Offers.
+
+    :param site_url: Your Ghost site URL (e.g., 'https://mysite.ghost.io')
+    :type site_url: str
+    :param admin_api_key: Your Ghost Admin API key from Ghost Admin > Settings > Integrations
+    :type admin_api_key: str
+    :param api_version: API version to use (default: v5.0)
+    :type api_version: str
+
+    Attributes:
+        posts (Posts): Posts management module
+        pages (Pages): Pages management module
+        tiers (Tiers): Subscription tiers management module
+        newsletters (Newsletters): Newsletter configuration module
+        offers (Offers): Discount offers management module
+
+    Example:
+        >>> client = GhostClient(
+        ...     site_url="https://mysite.ghost.io",
+        ...     admin_api_key="your_key:your_secret"
+        ... )
+        >>> # Use different modules
+        >>> posts = client.posts.list()
+        >>> pages = client.pages.list()
+        >>> tiers = client.tiers.list()
+        >>> newsletters = client.newsletters.list()
+        >>> offers = client.offers.list()
     """
 
     def __init__(self, site_url: str, admin_api_key: str, api_version: str = "v5.0"):
@@ -43,6 +75,10 @@ class GhostClient:
 
         # Initialize API modules
         self.posts = Posts(self)
+        self.pages = Pages(self)
+        self.tiers = Tiers(self)
+        self.newsletters = Newsletters(self)
+        self.offers = Offers(self)
 
     def _parse_api_key(self):
         """Parse the admin API key to extract key ID and secret"""

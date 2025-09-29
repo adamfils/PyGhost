@@ -6,12 +6,17 @@ A modern, modular Python wrapper for the Ghost Admin API. PyGhost makes it incre
 
 - **Simple & Intuitive**: Easy-to-use API with clear method names
 - **Modular Design**: Feature-based modules for better organization
-- **Full Posts Support**: Create, read, update, delete, publish, schedule posts
+- **Complete API Coverage**: Posts, Pages, Tiers, Newsletters, and Offers
+- **Full CRUD Operations**: Create, read, update, delete for all content types
 - **Flexible Content**: Support for both Lexical JSON and HTML content
+- **Subscription Management**: Complete tier and pricing management
+- **Newsletter Configuration**: Email styling and sender management
+- **Discount Offers**: Promotional codes and discount management
 - **Tag & Author Management**: Easy handling of tags and authors
 - **Robust Error Handling**: Comprehensive exception handling
 - **JWT Authentication**: Secure token-based authentication
 - **Type Hints**: Full typing support for better development experience
+- **Sphinx Documentation**: Auto-generated API documentation support
 
 ## Installation 📦
 
@@ -33,13 +38,28 @@ client = GhostClient(
 # Create a new post
 post = client.posts.create(
     title="My First Post",
-    content='{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"","text":"Hello, World!","type":"extended-text","version":1}],"direction":"ltr","format":"","indent":0,"type":"paragraph","version":1}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}',
-    content_type="lexical",
+    html="<p>Hello, World!</p>",
     status="published",
     tags=["python", "ghost", "api"]
 )
 
-print(f"Created post: {post['title']} with ID: {post['id']}")
+# Create a page
+page = client.pages.create(
+    title="About Us",
+    html="<h1>About Our Company</h1><p>We are...</p>",
+    slug="about"
+)
+
+# Create a subscription tier
+tier = client.tiers.create(
+    name="Premium Plan",
+    monthly_price=999,  # $9.99 in cents
+    yearly_price=9999,  # $99.99 in cents
+    currency="usd",
+    benefits=["Access to all content", "Priority support"]
+)
+
+print(f"Created post: {post['title']}, page: {page['title']}, tier: {tier['name']}")
 ```
 
 ## Authentication 🔐
@@ -63,6 +83,8 @@ client = GhostClient(
 ## API Reference 📚
 
 ### Posts Module
+
+The Posts module handles blog post management with full CRUD operations, publishing, and scheduling.
 
 #### Creating Posts
 
@@ -159,6 +181,221 @@ client.posts.unpublish("post_id", updated_at)
 ```python
 # Delete a post permanently
 client.posts.delete("post_id")
+```
+
+### Pages Module
+
+The Pages module manages static pages with similar functionality to posts.
+
+#### Creating Pages
+
+```python
+# Create a basic page
+page = client.pages.create(
+    title="About Us",
+    html="<h1>About Our Company</h1><p>We are a leading...</p>",
+    slug="about",
+    meta_title="About Us - Company Information",
+    meta_description="Learn more about our company"
+)
+
+# Create a page with custom settings
+page = client.pages.create(
+    title="Privacy Policy",
+    html="<h1>Privacy Policy</h1><p>Your privacy is important...</p>",
+    slug="privacy",
+    featured=True,
+    visibility="public"
+)
+```
+
+#### Managing Pages
+
+```python
+# List all pages
+pages = client.pages.list()
+
+# Get a specific page
+page = client.pages.get("page_id")
+page = client.pages.get_by_slug("about")
+
+# Update a page
+updated_page = client.pages.update(
+    page_id="page_id",
+    title="Updated About Us",
+    updated_at=page["updated_at"]
+)
+
+# Publish/unpublish pages
+client.pages.publish("page_id")
+client.pages.unpublish("page_id")
+```
+
+### Tiers Module
+
+The Tiers module manages subscription tiers and pricing.
+
+#### Creating Tiers
+
+```python
+# Create a basic paid tier
+tier = client.tiers.create(
+    name="Premium Plan",
+    description="Perfect for professionals",
+    monthly_price=1999,  # $19.99 in cents
+    yearly_price=19999,  # $199.99 in cents
+    currency="usd",
+    benefits=[
+        "Access to all premium content",
+        "Priority support",
+        "Monthly video calls"
+    ]
+)
+
+# Create a free tier
+free_tier = client.tiers.create(
+    name="Free Membership",
+    description="Get started for free",
+    monthly_price=0,
+    yearly_price=0,
+    currency="usd",
+    benefits=["Access to free posts"],
+    type="free"
+)
+```
+
+#### Managing Tiers
+
+```python
+# List all tiers
+tiers = client.tiers.list()
+
+# Get active tiers only
+active_tiers = client.tiers.get_active_tiers()
+
+# Update tier pricing
+updated_tier = client.tiers.update(
+    tier_id="tier_id",
+    monthly_price=2499,  # Increase to $24.99
+    benefits=[
+        "Everything in previous version",
+        "New premium feature"
+    ]
+)
+
+# Archive/activate tiers
+client.tiers.archive("tier_id")
+client.tiers.activate("tier_id")
+```
+
+### Newsletters Module
+
+The Newsletters module manages email newsletter configuration and styling.
+
+#### Creating Newsletters
+
+```python
+# Create a newsletter with custom styling
+newsletter = client.newsletters.create(
+    name="Weekly Digest",
+    description="Our weekly roundup of content",
+    sender_name="Editorial Team",
+    sender_reply_to="newsletter",
+    title_font_category="serif",
+    title_alignment="center",
+    show_badge=False,
+    subscribe_on_signup=True
+)
+
+# Create a minimal newsletter
+minimal_newsletter = client.newsletters.create(
+    name="Product Updates",
+    description="Important product announcements",
+    sender_name="Product Team",
+    show_header_icon=False,
+    show_feature_image=False,
+    subscribe_on_signup=False
+)
+```
+
+#### Managing Newsletters
+
+```python
+# List newsletters
+newsletters = client.newsletters.list()
+active_newsletters = client.newsletters.get_active_newsletters()
+
+# Update newsletter styling
+updated_newsletter = client.newsletters.update(
+    newsletter_id="newsletter_id",
+    title_alignment="left",
+    body_font_category="sans_serif",
+    footer_content="<p>Thanks for reading!</p>"
+)
+
+# Archive/activate newsletters
+client.newsletters.archive("newsletter_id")
+client.newsletters.activate("newsletter_id")
+```
+
+### Offers Module
+
+The Offers module manages discount offers and promotional codes.
+
+#### Creating Offers
+
+```python
+# Create a percentage discount
+percent_offer = client.offers.create(
+    name="Black Friday Sale",
+    code="BLACKFRIDAY2024",
+    display_title="50% Off Annual Plans",
+    display_description="Limited time - 50% off all annual subscriptions",
+    type="percent",
+    amount=50,  # 50% discount
+    duration="once",  # Apply to first payment only
+    tier_id="tier_id",
+    cadence="year"
+)
+
+# Create a fixed amount discount
+fixed_offer = client.offers.create(
+    name="Welcome Bonus",
+    code="WELCOME10",
+    display_title="$10 Off Your First Month",
+    display_description="New customer special offer",
+    type="fixed",
+    amount=1000,  # $10.00 in cents
+    duration="once",
+    tier_id="tier_id",
+    cadence="month",
+    currency="usd"
+)
+```
+
+#### Managing Offers
+
+```python
+# List offers
+offers = client.offers.list(include="tier")
+active_offers = client.offers.get_active_offers()
+
+# Get offer by code
+offer = client.offers.get_by_code("BLACKFRIDAY2024")
+
+# Update offer
+updated_offer = client.offers.update(
+    offer_id="offer_id",
+    display_title="Extended: 50% Off!",
+    amount=60  # Increase discount to 60%
+)
+
+# Calculate discount
+calculation = client.offers.calculate_discount(offer, 2999)  # $29.99
+print(f"Final price: ${calculation['final_price']/100:.2f}")
+
+# Generate offer URL
+offer_url = client.offers.generate_offer_url("BLACKFRIDAY2024", "https://mysite.com")
 ```
 
 ## Working with Tags and Authors 🏷️
@@ -289,12 +526,21 @@ post = client.posts.create(
 
 ## Examples 💡
 
-Check out the `examples/` directory for more comprehensive examples:
+Check out the `examples/` directory for comprehensive examples:
 
-- **Basic Usage**: Simple post creation and management
-- **Bulk Operations**: Working with multiple posts
-- **Content Migration**: Importing content from other systems
-- **Scheduling**: Automated post scheduling
+- **basic_usage.py**: Simple post creation and management
+- **bulk_operations.py**: Working with multiple posts efficiently
+- **pages_usage.py**: Complete pages management examples
+- **tiers_usage.py**: Subscription tier and pricing examples
+- **newsletters_usage.py**: Newsletter configuration and styling
+- **offers_usage.py**: Discount offers and promotional codes
+
+Each example file includes:
+- Basic CRUD operations
+- Advanced features and utilities
+- Error handling best practices
+- Cleanup procedures
+- Production usage tips
 
 ## API Limitations ⚠️
 
@@ -345,13 +591,19 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Roadmap 🗺️
 
-- [ ] Pages API support
+- [x] Pages API support ✅
+- [x] Tiers API support ✅
+- [x] Newsletters API support ✅
+- [x] Offers API support ✅
 - [ ] Members API support
 - [ ] Webhooks API support
 - [ ] Image upload support
+- [ ] Site settings API
+- [ ] Users and roles API
 - [ ] Bulk operations optimization
 - [ ] Async/await support
 - [ ] CLI tool
+- [ ] Enhanced testing suite
 
 ---
 

@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """
-PyGhost Library - Main Usage Example
+PyGhost Library - Comprehensive Usage Example
 
-This file demonstrates how to use the PyGhost library for interacting with Ghost Admin API.
+This file demonstrates the complete PyGhost library functionality including:
+- Posts management (create, update, publish)
+- Pages management (static content)
+- Tiers management (subscription pricing)
+- Newsletters management (email configuration)
+- Offers management (discount codes)
+
 Replace the configuration values with your actual Ghost site details.
 """
 
@@ -45,6 +51,122 @@ def create_sample_lexical_content(text: str) -> str:
             "version": 1
         }
     })
+
+
+def demo_pages(client):
+    """Demonstrate Pages functionality"""
+    try:
+        # Create a sample page
+        sample_page = client.pages.create(
+            title="PyGhost Demo Page",
+            html="<h1>Welcome to PyGhost</h1><p>This page was created using the PyGhost Python library.</p>",
+            slug="pyghost-demo",
+            meta_title="PyGhost Demo - Automated Page Creation",
+            meta_description="A demonstration of automated page creation with PyGhost"
+        )
+        print(f"✅ Created demo page: '{sample_page['title']}'")
+        
+        # List pages
+        pages = client.pages.list(limit=3)
+        print(f"📄 Found {len(pages.get('pages', []))} pages on your site")
+        
+    except Exception as e:
+        print(f"⚠️  Pages demo skipped: {e}")
+
+
+def demo_tiers(client):
+    """Demonstrate Tiers functionality"""
+    try:
+        # List existing tiers first
+        existing_tiers = client.tiers.list()
+        print(f"💳 Found {len(existing_tiers.get('tiers', []))} existing tiers")
+        
+        # Create a sample tier (only if we don't have too many)
+        if len(existing_tiers.get('tiers', [])) < 5:
+            demo_tier = client.tiers.create(
+                name="PyGhost Demo Tier",
+                description="A sample tier created by PyGhost for demonstration",
+                monthly_price=999,  # $9.99
+                yearly_price=9999,  # $99.99 (save ~17%)
+                currency="usd",
+                benefits=[
+                    "Access to PyGhost tutorials",
+                    "Python automation examples",
+                    "Community support"
+                ]
+            )
+            print(f"✅ Created demo tier: '{demo_tier['name']}' (${demo_tier['monthly_price']/100:.2f}/month)")
+        else:
+            print("⚠️  Skipped tier creation (5+ tiers already exist)")
+            
+    except Exception as e:
+        print(f"⚠️  Tiers demo skipped: {e}")
+
+
+def demo_newsletters(client):
+    """Demonstrate Newsletters functionality"""
+    try:
+        # List existing newsletters
+        newsletters = client.newsletters.list()
+        print(f"📧 Found {len(newsletters.get('newsletters', []))} newsletters configured")
+        
+        # Get the default newsletter and show its configuration
+        default_newsletter = client.newsletters.get_default_newsletter()
+        if default_newsletter:
+            print(f"📧 Default newsletter: '{default_newsletter['name']}'")
+            print(f"   Font: {default_newsletter.get('title_font_category', 'sans_serif')} titles")
+            print(f"   Auto-subscribe: {'Yes' if default_newsletter.get('subscribe_on_signup', True) else 'No'}")
+        
+    except Exception as e:
+        print(f"⚠️  Newsletters demo skipped: {e}")
+
+
+def demo_offers(client):
+    """Demonstrate Offers functionality"""
+    try:
+        # List existing offers
+        offers = client.offers.list()
+        existing_offers = offers.get('offers', [])
+        print(f"🎫 Found {len(existing_offers)} existing offers")
+        
+        # Get available tiers for creating an offer
+        tiers = client.tiers.list()
+        available_tiers = tiers.get('tiers', [])
+        
+        if available_tiers and len(existing_offers) < 3:
+            # Create a sample offer using the first available tier
+            target_tier = available_tiers[0]
+            
+            demo_offer = client.offers.create(
+                name="PyGhost Demo Offer",
+                code="PYGHOST10",
+                display_title="10% Off PyGhost Demo",
+                display_description="Special discount for PyGhost library demonstration",
+                type="percent",
+                amount=10,  # 10% discount
+                duration="once",
+                tier_id=target_tier['id'],
+                cadence="month"
+            )
+            print(f"✅ Created demo offer: '{demo_offer['code']}' (10% off)")
+            
+            # Calculate discount example
+            calculation = client.offers.calculate_discount(demo_offer, 1999)  # $19.99
+            print(f"💰 Discount calculation: ${calculation['original_price']/100:.2f} → ${calculation['final_price']/100:.2f}")
+        else:
+            if not available_tiers:
+                print("⚠️  Skipped offer creation (no tiers available)")
+            else:
+                print("⚠️  Skipped offer creation (3+ offers already exist)")
+            
+        # Show offer statistics if any exist
+        if existing_offers:
+            active_offers = [o for o in existing_offers if o.get('status') == 'active']
+            percent_offers = [o for o in existing_offers if o.get('type') == 'percent']
+            print(f"📊 Offers: {len(active_offers)} active, {len(percent_offers)} percentage discounts")
+            
+    except Exception as e:
+        print(f"⚠️  Offers demo skipped: {e}")
 
 
 def main():
@@ -151,12 +273,28 @@ def main():
         except GhostAPIError as e:
             print(f"✅ Correctly caught API error: {e}")
         
-        print("\n🎉 PyGhost demonstration completed successfully!")
+        # Demonstrate Pages functionality
+        print("\n📄 Demonstrating Pages functionality...")
+        demo_pages(client)
+        
+        # Demonstrate Tiers functionality
+        print("\n💳 Demonstrating Tiers functionality...")
+        demo_tiers(client)
+        
+        # Demonstrate Newsletters functionality
+        print("\n📧 Demonstrating Newsletters functionality...")
+        demo_newsletters(client)
+        
+        # Demonstrate Offers functionality
+        print("\n🎫 Demonstrating Offers functionality...")
+        demo_offers(client)
+        
+        print("\n🎉 Complete PyGhost demonstration finished successfully!")
         print("\n💡 What you can do next:")
-        print("   • Check out the examples/ directory for more advanced usage")
+        print("   • Check out the examples/ directory for detailed module examples")
         print("   • Read the README.md for complete API documentation")
-        print("   • Explore other Ghost API endpoints (coming soon!)")
-        print(f"   • Visit your Ghost admin to see the created post")
+        print("   • Use PyGhost to automate your Ghost content management")
+        print(f"   • Visit your Ghost admin to see all the created content")
         
     except AuthenticationError as e:
         print(f"❌ Authentication failed: {e}")

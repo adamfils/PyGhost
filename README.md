@@ -6,7 +6,7 @@ A modern, modular Python wrapper for the Ghost Admin API. PyGhost makes it incre
 
 - **Simple & Intuitive**: Easy-to-use API with clear method names
 - **Modular Design**: Feature-based modules for better organization
-- **Complete API Coverage**: Posts, Pages, Tiers, Newsletters, Offers, Members, Users, and Images
+- **Complete API Coverage**: Posts, Pages, Tiers, Newsletters, Offers, Members, Users, Images, Themes, and Webhooks
 - **Full CRUD Operations**: Create, read, update, delete for all content types
 - **Flexible Content**: Support for both Lexical JSON and HTML content
 - **Subscription Management**: Complete tier and pricing management
@@ -15,6 +15,8 @@ A modern, modular Python wrapper for the Ghost Admin API. PyGhost makes it incre
 - **Member Management**: Subscriber CRUD operations and subscription tracking
 - **User Administration**: Site staff and author management with roles
 - **Image Upload**: Multipart file uploads and media management
+- **Theme Management**: Theme upload, activation, and validation
+- **Webhook Integration**: Event-driven webhook management and monitoring
 - **Tag & Author Management**: Easy handling of tags and authors
 - **Robust Error Handling**: Comprehensive exception handling
 - **JWT Authentication**: Secure token-based authentication
@@ -638,6 +640,126 @@ max_size_mb = client.images.MAX_FILE_SIZE / (1024 * 1024)
 print(f"Maximum file size: {max_size_mb} MB")
 ```
 
+### Themes Module
+
+The Themes module handles Ghost theme upload, activation, and management.
+
+#### Theme Upload and Activation
+
+```python
+# Upload a theme from file path
+uploaded_theme = client.themes.upload_from_file(
+    "/path/to/my-theme.zip",
+    activate=True  # Activate immediately after upload
+)
+
+# Upload from file object
+with open("theme.zip", "rb") as theme_file:
+    theme = client.themes.upload_from_file_object(theme_file)
+
+# Activate an uploaded theme
+activated_theme = client.themes.activate("theme-name")
+```
+
+#### Theme Validation
+
+```python
+# Validate theme structure before upload
+validation = client.themes.validate_theme_structure("/path/to/theme.zip")
+print(f"Valid: {validation['valid']}")
+print(f"Templates: {len(validation['templates'])}")
+
+# Get theme information
+info = client.themes.get_theme_info("/path/to/theme.zip")
+print(f"Name: {info['name']}")
+print(f"Version: {info['version']}")
+print(f"Description: {info['description']}")
+
+# Check supported formats
+formats = client.themes.get_supported_formats()
+is_valid = client.themes.validate_theme_format("theme.zip")
+```
+
+### Webhooks Module
+
+The Webhooks module manages event-driven webhooks for real-time integrations.
+
+#### Creating Webhooks
+
+```python
+# Create a basic webhook
+webhook = client.webhooks.create(
+    event="post.published",
+    target_url="https://example.com/webhook",
+    name="Post Publication Hook"
+)
+
+# Create webhook with security
+secure_webhook = client.webhooks.create(
+    event="member.added",
+    target_url="https://example.com/new-member",
+    name="New Member Webhook",
+    secret="your-secret-key",
+    api_version="v5.0"
+)
+
+# Use convenience methods
+post_hook = client.webhooks.create_post_webhook(
+    "https://example.com/post-hook",
+    event="post.edited"
+)
+
+member_hook = client.webhooks.create_member_webhook(
+    "https://example.com/member-hook"
+)
+```
+
+#### Managing Webhooks
+
+```python
+# List all webhooks
+webhooks = client.webhooks.list()
+
+# Get specific webhook
+webhook = client.webhooks.get("webhook_id")
+
+# Update webhook
+updated = client.webhooks.update(
+    webhook_id="webhook_id",
+    target_url="https://new-endpoint.com/webhook",
+    name="Updated Webhook Name"
+)
+
+# Delete webhook
+success = client.webhooks.delete("webhook_id")
+
+# Bulk delete webhooks
+results = client.webhooks.bulk_delete_webhooks([
+    "webhook_id_1", "webhook_id_2"
+])
+```
+
+#### Webhook Events and Monitoring
+
+```python
+# Get available events
+events = client.webhooks.get_webhook_events()
+print(f"Available events: {', '.join(events)}")
+
+# Validate event types
+is_valid = client.webhooks.validate_webhook_event("post.published")
+
+# Get webhooks by event
+post_webhooks = client.webhooks.get_webhooks_by_event("post.published")
+
+# Get webhook statistics
+stats = client.webhooks.get_webhook_statistics()
+print(f"Total: {stats['total']}, Active: {stats['active']}")
+
+# Get active webhooks only
+active = client.webhooks.get_active_webhooks()
+```
+
 ## Working with Tags and Authors 🏷️
 
 ### Tags
@@ -777,6 +899,8 @@ Check out the `examples/` directory for comprehensive examples:
 - **members_usage.py**: Member management and subscription tracking
 - **users_usage.py**: User profile and role management examples
 - **images_usage.py**: Image upload and media management examples
+- **themes_usage.py**: Theme upload, validation, and management examples
+- **webhooks_usage.py**: Webhook creation, monitoring, and event handling
 
 Each example file includes:
 - Basic CRUD operations
@@ -842,7 +966,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [x] Members API support ✅
 - [x] Users and roles API ✅
 - [x] Image upload support ✅
-- [ ] Webhooks API support
+- [x] Themes API support ✅
+- [x] Webhooks API support ✅
 - [ ] Site settings API
 - [ ] Tags API support
 - [ ] Bulk operations optimization

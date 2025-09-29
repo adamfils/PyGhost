@@ -13,6 +13,8 @@ from .offers import Offers
 from .members import Members
 from .users import Users
 from .images import Images
+from .themes import Themes
+from .webhooks import Webhooks
 from .exceptions import (
     GhostAPIError,
     AuthenticationError,
@@ -33,6 +35,8 @@ __all__ = [
     "Members",
     "Users",
     "Images",
+    "Themes",
+    "Webhooks",
     "GhostAPIError",
     "AuthenticationError",
     "ValidationError",

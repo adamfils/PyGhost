@@ -14,6 +14,8 @@ from .offers import Offers
 from .members import Members
 from .users import Users
 from .images import Images
+from .themes import Themes
+from .webhooks import Webhooks
 
 
 class GhostClient:
@@ -22,7 +24,7 @@ class GhostClient:
 
     Handles authentication, request/response processing, and error handling.
     Provides access to all Ghost Admin API modules including Posts, Pages,
-    Tiers, Newsletters, Offers, Members, Users, and Images.
+    Tiers, Newsletters, Offers, Members, Users, Images, Themes, and Webhooks.
 
     :param site_url: Your Ghost site URL (e.g., 'https://mysite.ghost.io')
     :type site_url: str
@@ -40,6 +42,8 @@ class GhostClient:
         members (Members): Member/subscriber management module
         users (Users): User/staff management module
         images (Images): Image upload and media management module
+        themes (Themes): Theme upload and management module
+        webhooks (Webhooks): Webhook creation and management module
 
     Example:
         >>> client = GhostClient(
@@ -55,6 +59,8 @@ class GhostClient:
         >>> members = client.members.list()
         >>> users = client.users.list()
         >>> image_result = client.images.upload("path/to/image.jpg")
+        >>> theme_result = client.themes.upload_from_file("theme.zip")
+        >>> webhook = client.webhooks.create("post.published", "https://example.com/hook")
     """
 
     def __init__(self, site_url: str, admin_api_key: str, api_version: str = "v5.0"):
@@ -91,6 +97,8 @@ class GhostClient:
         self.members = Members(self)
         self.users = Users(self)
         self.images = Images(self)
+        self.themes = Themes(self)
+        self.webhooks = Webhooks(self)
 
     def _parse_api_key(self):
         """Parse the admin API key to extract key ID and secret"""

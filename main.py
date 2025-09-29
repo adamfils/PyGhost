@@ -11,6 +11,8 @@ This file demonstrates the complete PyGhost library functionality including:
 - Members management (subscribers and customers)
 - Users management (site staff and authors)
 - Images management (file uploads and media)
+- Themes management (theme upload and activation)
+- Webhooks management (event-driven integrations)
 
 Replace the configuration values with your actual Ghost site details.
 """
@@ -290,6 +292,146 @@ def demo_images(client):
         print("   Note: Images module requires file upload capabilities")
 
 
+def demo_themes(client):
+    """Demonstrate Themes functionality"""
+    try:
+        # Show supported theme formats
+        supported_formats = client.themes.get_supported_formats()
+        print(f"🎨 Supported theme formats: {', '.join(supported_formats)}")
+        
+        # Create a minimal demo theme ZIP in memory
+        import zipfile
+        from io import BytesIO
+        
+        # Create a simple package.json for the demo theme
+        package_json = {
+            "name": "pyghost-demo-theme",
+            "description": "A minimal demo theme created by PyGhost",
+            "version": "1.0.0",
+            "engines": {
+                "ghost": ">=5.0.0"
+            },
+            "keywords": ["ghost-theme", "demo", "pyghost"],
+            "config": {
+                "posts_per_page": 5
+            }
+        }
+        
+        # Create a minimal index.hbs template
+        index_template = """<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{{meta_title}}</title>
+    <meta name="description" content="{{meta_description}}">
+    {{ghost_head}}
+</head>
+<body>
+    <h1>PyGhost Demo Theme</h1>
+    <p>This is a minimal theme created by the PyGhost library for demonstration purposes.</p>
+    {{#foreach posts}}
+        <article>
+            <h2><a href="{{url}}">{{title}}</a></h2>
+            <p>{{excerpt}}</p>
+        </article>
+    {{/foreach}}
+    {{ghost_foot}}
+</body>
+</html>"""
+        
+        # Create ZIP file in memory
+        theme_zip = BytesIO()
+        with zipfile.ZipFile(theme_zip, 'w', zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr('package.json', json.dumps(package_json, indent=2))
+            zf.writestr('index.hbs', index_template)
+        
+        theme_zip.seek(0)
+        theme_zip.name = f"pyghost-demo-theme-{datetime.now().strftime('%Y%m%d-%H%M%S')}.zip"
+        
+        # Validate theme structure
+        validation = client.themes.validate_theme_structure_from_file_object(theme_zip)
+        print(f"🔍 Theme validation: {'✅ Valid' if validation['valid'] else '❌ Invalid'}")
+        print(f"   Templates found: {len(validation.get('templates', []))}")
+        
+        # Get theme info
+        theme_zip.seek(0)  # Reset file pointer
+        theme_info = client.themes.get_theme_info_from_file_object(theme_zip)
+        print(f"📋 Theme info: {theme_info['name']} v{theme_info['version']}")
+        print(f"   Description: {theme_info['description']}")
+        
+        # Note: We don't actually upload the theme to avoid cluttering the Ghost site
+        print("📝 Note: Theme upload skipped to avoid cluttering your Ghost site")
+        print("   Use client.themes.upload_from_file_object(theme_zip) to upload")
+        
+    except Exception as e:
+        print(f"⚠️  Themes demo skipped: {e}")
+        print("   Note: Themes module requires ZIP file handling capabilities")
+
+
+def demo_webhooks(client):
+    """Demonstrate Webhooks functionality"""
+    try:
+        # List existing webhooks
+        webhooks_response = client.webhooks.list()
+        existing_webhooks = webhooks_response.get('webhooks', [])
+        print(f"🔗 Found {len(existing_webhooks)} existing webhooks")
+        
+        # Show available webhook events
+        available_events = client.webhooks.get_webhook_events()
+        print(f"📋 Available webhook events: {len(available_events)}")
+        print(f"   Sample events: {', '.join(available_events[:5])}")
+        
+        # Validate webhook events
+        test_events = ["post.published", "member.added", "invalid.event"]
+        for event in test_events:
+            is_valid = client.webhooks.validate_webhook_event(event)
+            status = "✅ Valid" if is_valid else "❌ Invalid"
+            print(f"   {event}: {status}")
+        
+        # Create a demo webhook (if we don't have too many)
+        if len(existing_webhooks) < 5:
+            demo_webhook = client.webhooks.create(
+                event="post.published",
+                target_url="https://httpbin.org/post",  # Safe test endpoint
+                name=f"PyGhost Demo Webhook - {datetime.now().strftime('%Y%m%d-%H%M%S')}",
+                secret="demo-secret-key"
+            )
+            print(f"✅ Created demo webhook: '{demo_webhook['name']}'")
+            print(f"   Event: {demo_webhook['event']}")
+            print(f"   Target: {demo_webhook['target_url']}")
+            
+            # Update the webhook
+            updated_webhook = client.webhooks.update(
+                webhook_id=demo_webhook['id'],
+                name=f"{demo_webhook['name']} (Updated)"
+            )
+            print(f"✏️  Updated webhook name")
+            
+            # Get webhook statistics
+            stats = client.webhooks.get_webhook_statistics()
+            print(f"📊 Webhook stats: {stats['total']} total, {stats['active']} active")
+            
+            # Clean up - delete the demo webhook
+            success = client.webhooks.delete(demo_webhook['id'])
+            if success:
+                print(f"🗑️  Cleaned up demo webhook")
+        else:
+            print("⚠️  Skipped webhook creation (5+ webhooks already exist)")
+        
+        # Show webhooks by event type if any exist
+        if existing_webhooks:
+            post_webhooks = client.webhooks.get_webhooks_by_event("post.published")
+            member_webhooks = client.webhooks.get_webhooks_by_event("member.added")
+            print(f"📈 Event distribution: {len(post_webhooks)} post events, {len(member_webhooks)} member events")
+            
+            # Show active webhooks
+            active_webhooks = client.webhooks.get_active_webhooks()
+            print(f"✅ Active webhooks: {len(active_webhooks)}")
+        
+    except Exception as e:
+        print(f"⚠️  Webhooks demo skipped: {e}")
+
+
 def main():
     """Main demonstration function"""
     
@@ -422,6 +564,14 @@ def main():
         print("\n📷 Demonstrating Images functionality...")
         demo_images(client)
         
+        # Demonstrate Themes functionality
+        print("\n🎨 Demonstrating Themes functionality...")
+        demo_themes(client)
+        
+        # Demonstrate Webhooks functionality
+        print("\n🔗 Demonstrating Webhooks functionality...")
+        demo_webhooks(client)
+        
         print("\n🎉 Complete PyGhost demonstration finished successfully!")
         print("\n💡 What you can do next:")
         print("   • Check out the examples/ directory for detailed module examples")
@@ -431,6 +581,8 @@ def main():
         print("   • Explore Members management for subscriber engagement")
         print("   • Manage Users and site staff with role-based permissions")
         print("   • Upload and manage Images for your content")
+        print("   • Upload and activate Themes to customize your site appearance")
+        print("   • Set up Webhooks for real-time integrations and automation")
         
     except AuthenticationError as e:
         print(f"❌ Authentication failed: {e}")

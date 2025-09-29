@@ -8,6 +8,9 @@ This file demonstrates the complete PyGhost library functionality including:
 - Tiers management (subscription pricing)
 - Newsletters management (email configuration)
 - Offers management (discount codes)
+- Members management (subscribers and customers)
+- Users management (site staff and authors)
+- Images management (file uploads and media)
 
 Replace the configuration values with your actual Ghost site details.
 """
@@ -169,6 +172,124 @@ def demo_offers(client):
         print(f"⚠️  Offers demo skipped: {e}")
 
 
+def demo_members(client):
+    """Demonstrate Members functionality"""
+    try:
+        # List existing members
+        members_response = client.members.list(limit=5)
+        existing_members = members_response.get('members', [])
+        print(f"👥 Found {len(existing_members)} members on your site")
+        
+        # Create a sample member (if we don't have too many)
+        if len(existing_members) < 10:
+            demo_member = client.members.create(
+                email=f"demo-member-{datetime.now().strftime('%Y%m%d-%H%M%S')}@example.com",
+                name="PyGhost Demo Member",
+                note="Created by PyGhost library demonstration",
+                labels=["demo", "pyghost"]
+            )
+            print(f"✅ Created demo member: '{demo_member['name']}' ({demo_member['email']})")
+            
+            # Add another label to the member
+            updated_member = client.members.add_label(demo_member['id'], "python")
+            print(f"🏷️  Added 'python' label to member")
+            
+        else:
+            print("⚠️  Skipped member creation (10+ members already exist)")
+        
+        # Show member statistics
+        free_members = client.members.get_free_members()
+        paid_members = client.members.get_paid_members()
+        print(f"📊 Members: {len(free_members)} free, {len(paid_members)} paid")
+        
+        # Show members by label if any exist
+        if existing_members:
+            first_member = existing_members[0]
+            member_labels = first_member.get('labels', [])
+            if member_labels:
+                label_name = member_labels[0]['name']
+                labeled_members = client.members.get_members_by_label(label_name)
+                print(f"🏷️  Found {len(labeled_members)} members with label '{label_name}'")
+                
+    except Exception as e:
+        print(f"⚠️  Members demo skipped: {e}")
+
+
+def demo_users(client):
+    """Demonstrate Users functionality"""
+    try:
+        # List existing users
+        users_response = client.users.list()
+        existing_users = users_response.get('users', [])
+        print(f"👤 Found {len(existing_users)} users (site staff)")
+        
+        # Show user roles
+        if existing_users:
+            role_counts = {}
+            for user in existing_users:
+                roles = user.get('roles', [])
+                for role in roles:
+                    role_name = role.get('name', 'Unknown')
+                    role_counts[role_name] = role_counts.get(role_name, 0) + 1
+            
+            print("📋 User roles:")
+            for role, count in role_counts.items():
+                print(f"   {role}: {count} user(s)")
+        
+        # Update current user profile (safe operation)
+        if existing_users:
+            current_user = existing_users[0]  # Assume first user is current user
+            try:
+                updated_user = client.users.update(
+                    user_id=current_user['id'],
+                    bio="Updated via PyGhost library demonstration"
+                )
+                print(f"✅ Updated user profile: '{updated_user['name']}'")
+            except Exception:
+                print("⚠️  Skipped user update (insufficient permissions)")
+        
+        # Show active users
+        active_users = client.users.get_active_users()
+        print(f"✅ Active users: {len(active_users)}")
+        
+    except Exception as e:
+        print(f"⚠️  Users demo skipped: {e}")
+
+
+def demo_images(client):
+    """Demonstrate Images functionality"""
+    try:
+        # Create a simple test image data (1x1 pixel PNG)
+        import base64
+        
+        # Base64 encoded 1x1 transparent PNG
+        png_data = base64.b64decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChAI9jU8'
+            'iBwAAAABJRU5ErkJggg=='
+        )
+        
+        # Create a temporary file-like object
+        from io import BytesIO
+        image_file = BytesIO(png_data)
+        image_file.name = f"pyghost-demo-{datetime.now().strftime('%Y%m%d-%H%M%S')}.png"
+        
+        # Upload the image
+        uploaded_image = client.images.upload_from_file(image_file)
+        print(f"✅ Uploaded demo image: {uploaded_image['url']}")
+        
+        # Show supported formats
+        supported_formats = client.images.get_supported_formats()
+        print(f"📁 Supported image formats: {', '.join(supported_formats)}")
+        
+        # Validate image format
+        is_valid = client.images.validate_image_format("test.jpg")
+        print(f"🔍 JPG format validation: {'✅ Valid' if is_valid else '❌ Invalid'}")
+        
+    except Exception as e:
+        print(f"⚠️  Images demo skipped: {e}")
+        print("   Note: Images module requires file upload capabilities")
+
+
 def main():
     """Main demonstration function"""
     
@@ -289,12 +410,27 @@ def main():
         print("\n🎫 Demonstrating Offers functionality...")
         demo_offers(client)
         
+        # Demonstrate Members functionality
+        print("\n👥 Demonstrating Members functionality...")
+        demo_members(client)
+        
+        # Demonstrate Users functionality
+        print("\n👤 Demonstrating Users functionality...")
+        demo_users(client)
+        
+        # Demonstrate Images functionality
+        print("\n📷 Demonstrating Images functionality...")
+        demo_images(client)
+        
         print("\n🎉 Complete PyGhost demonstration finished successfully!")
         print("\n💡 What you can do next:")
         print("   • Check out the examples/ directory for detailed module examples")
         print("   • Read the README.md for complete API documentation")
         print("   • Use PyGhost to automate your Ghost content management")
-        print(f"   • Visit your Ghost admin to see all the created content")
+        print("   • Visit your Ghost admin to see all the created content")
+        print("   • Explore Members management for subscriber engagement")
+        print("   • Manage Users and site staff with role-based permissions")
+        print("   • Upload and manage Images for your content")
         
     except AuthenticationError as e:
         print(f"❌ Authentication failed: {e}")

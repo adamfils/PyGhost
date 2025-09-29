@@ -6,12 +6,15 @@ A modern, modular Python wrapper for the Ghost Admin API. PyGhost makes it incre
 
 - **Simple & Intuitive**: Easy-to-use API with clear method names
 - **Modular Design**: Feature-based modules for better organization
-- **Complete API Coverage**: Posts, Pages, Tiers, Newsletters, and Offers
+- **Complete API Coverage**: Posts, Pages, Tiers, Newsletters, Offers, Members, Users, and Images
 - **Full CRUD Operations**: Create, read, update, delete for all content types
 - **Flexible Content**: Support for both Lexical JSON and HTML content
 - **Subscription Management**: Complete tier and pricing management
 - **Newsletter Configuration**: Email styling and sender management
 - **Discount Offers**: Promotional codes and discount management
+- **Member Management**: Subscriber CRUD operations and subscription tracking
+- **User Administration**: Site staff and author management with roles
+- **Image Upload**: Multipart file uploads and media management
 - **Tag & Author Management**: Easy handling of tags and authors
 - **Robust Error Handling**: Comprehensive exception handling
 - **JWT Authentication**: Secure token-based authentication
@@ -59,7 +62,17 @@ tier = client.tiers.create(
     benefits=["Access to all content", "Priority support"]
 )
 
-print(f"Created post: {post['title']}, page: {page['title']}, tier: {tier['name']}")
+# Create a member (subscriber)
+member = client.members.create(
+    email="subscriber@example.com",
+    name="John Subscriber",
+    labels=["VIP", "Newsletter"]
+)
+
+# Upload an image
+image_result = client.images.upload("path/to/image.jpg")
+
+print(f"Created post: {post['title']}, member: {member['name']}, image: {image_result['url']}")
 ```
 
 ## Authentication 🔐
@@ -398,6 +411,233 @@ print(f"Final price: ${calculation['final_price']/100:.2f}")
 offer_url = client.offers.generate_offer_url("BLACKFRIDAY2024", "https://mysite.com")
 ```
 
+### Members Module
+
+The Members module manages subscribers and their relationships with newsletters, tiers, and labels.
+
+#### Creating Members
+
+```python
+# Create a basic member
+member = client.members.create(
+    email="subscriber@example.com",
+    name="John Subscriber"
+)
+
+# Create a member with labels and newsletter subscriptions
+advanced_member = client.members.create(
+    email="premium@example.com",
+    name="Premium Subscriber",
+    note="VIP customer from email campaign",
+    labels=["VIP", "Premium", "Newsletter"],
+    newsletters=["newsletter_id_1", "newsletter_id_2"],
+    tiers=["tier_id_1"]
+)
+```
+
+#### Managing Members
+
+```python
+# List all members
+members = client.members.list()
+
+# Get members with filtering
+paid_members = client.members.list(
+    filter_="status:paid",
+    include="newsletters,tiers",
+    order="created_at desc"
+)
+
+# Get a specific member
+member = client.members.get("member_id", include="labels,newsletters")
+member = client.members.get_by_email("subscriber@example.com")
+
+# Update member information
+updated_member = client.members.update(
+    member_id="member_id",
+    name="Updated Name",
+    note="Updated customer status",
+    labels=["Premium", "Updated"]
+)
+```
+
+#### Label Management
+
+```python
+# Add labels to a member (preserves existing labels)
+client.members.add_labels("member_id", ["New Label", "Another Label"])
+
+# Remove specific labels
+client.members.remove_labels("member_id", ["Old Label", "Expired"])
+
+# Get members by label
+vip_members = client.members.get_members_by_label("VIP")
+```
+
+#### Newsletter Subscriptions
+
+```python
+# Subscribe to additional newsletters
+client.members.subscribe_to_newsletters(
+    "member_id", 
+    ["newsletter_id_1", "newsletter_id_2"]
+)
+
+# Unsubscribe from newsletters
+client.members.unsubscribe_from_newsletters(
+    "member_id", 
+    ["newsletter_id_1"]
+)
+```
+
+#### Member Analytics
+
+```python
+# Get member statistics
+stats = client.members.get_member_statistics()
+print(f"Total: {stats['total']}, Paid: {stats['paid']}, Free: {stats['free']}")
+
+# Get different member types
+paid_members = client.members.get_paid_members(include="tiers")
+free_members = client.members.get_free_members()
+```
+
+### Users Module
+
+The Users module manages site staff and authors (different from members/subscribers).
+
+#### Managing User Profiles
+
+```python
+# List all users
+users = client.users.list(include="count.posts,roles")
+
+# Get a specific user
+user = client.users.get("user_id", include="count.posts,roles")
+user = client.users.get_by_email("author@example.com")
+user = client.users.get_by_slug("author-slug")
+
+# Update user profile
+updated_user = client.users.update(
+    user_id="user_id",
+    name="John Author",
+    bio="Senior content writer with 5 years experience",
+    website="https://johnauthor.com",
+    location="San Francisco, CA",
+    twitter="@johnauthor",
+    meta_title="John Author - Technical Writer",
+    meta_description="Experienced technical writer and content creator"
+)
+```
+
+#### Role-Based User Management
+
+```python
+# Get users by role
+owners = client.users.get_owners()
+administrators = client.users.get_administrators()
+editors = client.users.get_editors()
+authors = client.users.get_authors(include="count.posts")
+contributors = client.users.get_contributors()
+
+# Get available roles
+roles = client.users.get_user_roles()
+for role in roles:
+    print(f"Role: {role['name']} - {role['description']}")
+
+# Get user permissions
+permissions = client.users.get_user_permissions("user_id")
+```
+
+#### Notification Settings
+
+```python
+# Update notification preferences
+client.users.update_notification_settings(
+    "user_id",
+    comment_notifications=True,
+    mention_notifications=True,
+    milestone_notifications=False,
+    free_member_signup_notification=True,
+    paid_subscription_started_notification=True
+)
+```
+
+#### User Analytics
+
+```python
+# Get user statistics
+stats = client.users.get_user_statistics()
+print(f"Total Users: {stats['total']}, Authors: {stats['authors']}")
+
+# Get active users
+active_users = client.users.get_active_users()
+```
+
+### Images Module
+
+The Images module handles file uploads and media management.
+
+#### Basic Image Upload
+
+```python
+# Upload from file path
+result = client.images.upload("/path/to/image.jpg")
+print(f"Image URL: {result['url']}")
+print(f"Reference: {result['ref']}")
+
+# Upload from file object
+with open("image.png", "rb") as f:
+    result = client.images.upload(f, "image.png")
+```
+
+#### Advanced Upload Features
+
+```python
+# Upload multiple images
+image_paths = ["/path/to/image1.jpg", "/path/to/image2.png"]
+results = client.images.upload_multiple(image_paths)
+
+# Upload from URL
+result = client.images.upload_from_url(
+    "https://example.com/image.jpg",
+    "my-image.jpg"
+)
+
+# Upload without validation (use with caution)
+result = client.images.upload("image.jpg", validate=False)
+```
+
+#### Image Validation
+
+```python
+# Validate a single image
+is_valid = client.images.validate_image_path("/path/to/image.jpg")
+
+# Get detailed image information
+info = client.images.get_image_info("/path/to/image.jpg")
+print(f"Size: {info['size_mb']} MB, Format: {info['format']}")
+print(f"Dimensions: {info['width']}x{info['height']}")
+print(f"Supported: {info['is_supported']}")
+
+# Batch validation
+files = ["/path/to/image1.jpg", "/path/to/image2.png"]
+results = client.images.batch_validate(files)
+print(f"Valid: {results['valid_count']}, Invalid: {results['invalid_count']}")
+```
+
+#### Supported Formats
+
+```python
+# Supported image formats
+supported_formats = client.images.SUPPORTED_FORMATS
+print(f"Supported formats: {', '.join(sorted(supported_formats))}")
+
+# Maximum file size
+max_size_mb = client.images.MAX_FILE_SIZE / (1024 * 1024)
+print(f"Maximum file size: {max_size_mb} MB")
+```
+
 ## Working with Tags and Authors 🏷️
 
 ### Tags
@@ -534,6 +774,9 @@ Check out the `examples/` directory for comprehensive examples:
 - **tiers_usage.py**: Subscription tier and pricing examples
 - **newsletters_usage.py**: Newsletter configuration and styling
 - **offers_usage.py**: Discount offers and promotional codes
+- **members_usage.py**: Member management and subscription tracking
+- **users_usage.py**: User profile and role management examples
+- **images_usage.py**: Image upload and media management examples
 
 Each example file includes:
 - Basic CRUD operations
@@ -591,15 +834,17 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Roadmap 🗺️
 
+- [x] Posts API support ✅
 - [x] Pages API support ✅
 - [x] Tiers API support ✅
 - [x] Newsletters API support ✅
 - [x] Offers API support ✅
-- [ ] Members API support
+- [x] Members API support ✅
+- [x] Users and roles API ✅
+- [x] Image upload support ✅
 - [ ] Webhooks API support
-- [ ] Image upload support
 - [ ] Site settings API
-- [ ] Users and roles API
+- [ ] Tags API support
 - [ ] Bulk operations optimization
 - [ ] Async/await support
 - [ ] CLI tool

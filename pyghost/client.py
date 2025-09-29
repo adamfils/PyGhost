@@ -11,6 +11,9 @@ from .pages import Pages
 from .tiers import Tiers
 from .newsletters import Newsletters
 from .offers import Offers
+from .members import Members
+from .users import Users
+from .images import Images
 
 
 class GhostClient:
@@ -19,7 +22,7 @@ class GhostClient:
 
     Handles authentication, request/response processing, and error handling.
     Provides access to all Ghost Admin API modules including Posts, Pages,
-    Tiers, Newsletters, and Offers.
+    Tiers, Newsletters, Offers, Members, Users, and Images.
 
     :param site_url: Your Ghost site URL (e.g., 'https://mysite.ghost.io')
     :type site_url: str
@@ -34,6 +37,9 @@ class GhostClient:
         tiers (Tiers): Subscription tiers management module
         newsletters (Newsletters): Newsletter configuration module
         offers (Offers): Discount offers management module
+        members (Members): Member/subscriber management module
+        users (Users): User/staff management module
+        images (Images): Image upload and media management module
 
     Example:
         >>> client = GhostClient(
@@ -46,6 +52,9 @@ class GhostClient:
         >>> tiers = client.tiers.list()
         >>> newsletters = client.newsletters.list()
         >>> offers = client.offers.list()
+        >>> members = client.members.list()
+        >>> users = client.users.list()
+        >>> image_result = client.images.upload("path/to/image.jpg")
     """
 
     def __init__(self, site_url: str, admin_api_key: str, api_version: str = "v5.0"):
@@ -79,6 +88,9 @@ class GhostClient:
         self.tiers = Tiers(self)
         self.newsletters = Newsletters(self)
         self.offers = Offers(self)
+        self.members = Members(self)
+        self.users = Users(self)
+        self.images = Images(self)
 
     def _parse_api_key(self):
         """Parse the admin API key to extract key ID and secret"""
@@ -197,3 +209,48 @@ class GhostClient:
     def delete(self, endpoint: str, params: Optional[Dict] = None) -> Dict:
         """Make DELETE request"""
         return self._make_request('DELETE', endpoint, params=params)
+
+    def post_multipart(self, endpoint: str, files: Optional[Dict] = None, data: Optional[Dict] = None, params: Optional[Dict] = None) -> Dict:
+        """
+        Make POST request with multipart/form-data (for file uploads).
+
+        :param endpoint: API endpoint
+        :type endpoint: str
+        :param files: Files to upload (format: {'field_name': (filename, file_obj, content_type)})
+        :type files: Dict, optional
+        :param data: Form data
+        :type data: Dict, optional
+        :param params: Query parameters
+        :type params: Dict, optional
+
+        :returns: Response data as dictionary
+        :rtype: Dict
+        :raises GhostAPIError: For API errors
+
+        Example:
+            >>> files = {'file': ('image.jpg', file_obj, 'image/jpeg')}
+            >>> result = client.post_multipart('images/upload/', files=files)
+        """
+        # Generate fresh JWT token for each request
+        token = self._generate_jwt_token()
+        headers = {'Authorization': f'Ghost {token}'}
+        # Remove Content-Type header for multipart uploads (requests will set it automatically)
+        session_headers = self.session.headers.copy()
+        if 'Content-Type' in session_headers:
+            del session_headers['Content-Type']
+
+        url = urljoin(self.base_url, endpoint.lstrip('/'))
+        try:
+            response = requests.request(
+                method='POST',
+                url=url,
+                headers={**session_headers, **headers},
+                files=files if files else None,
+                data=data if data else None,
+                params=params if params else None,
+                timeout=30
+            )
+
+            return self._handle_response(response)
+        except requests.exceptions.RequestException as e:
+            raise GhostAPIError(f"Multipart request failed: {str(e)}")

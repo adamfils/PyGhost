@@ -10,6 +10,9 @@ from .pages import Pages
 from .tiers import Tiers
 from .newsletters import Newsletters
 from .offers import Offers
+from .members import Members
+from .users import Users
+from .images import Images
 from .exceptions import (
     GhostAPIError,
     AuthenticationError,
@@ -27,6 +30,9 @@ __all__ = [
     "Tiers",
     "Newsletters",
     "Offers",
+    "Members",
+    "Users",
+    "Images",
     "GhostAPIError",
     "AuthenticationError",
     "ValidationError",

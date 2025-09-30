@@ -18,6 +18,7 @@ examples/users_usage.py
 examples/webhooks_usage.py
 pyghost/__init__.py
 pyghost/client.py
+pyghost/enums.py
 pyghost/exceptions.py
 pyghost/images.py
 pyghost/members.py

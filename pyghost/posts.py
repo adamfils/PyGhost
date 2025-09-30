@@ -24,7 +24,7 @@ class Posts:
     def create(self,
                title: str,
                content: Optional[str] = None,
-               content_type: Union[ContentType, str] = ContentType.LEXICAL,
+               content_type: Union[ContentType, str] = ContentType.HTML,
                status: Union[PostStatus, str] = PostStatus.DRAFT,
                tags: Optional[List[Union[str, Dict]]] = None,
                authors: Optional[List[Union[str, Dict]]] = None,

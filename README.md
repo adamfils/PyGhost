@@ -188,29 +188,33 @@ The Posts module handles blog post management with full CRUD operations, publish
 
 **Basic Post Creation:**
 ```python
+from pyghost.enums import PostStatus, ContentType
+
 # Create a draft post with Lexical content
 post = client.posts.create(
     title="My New Post",
     content='{"root":{"children":[...]}}',  # Lexical JSON
-    content_type="lexical"
+    content_type=ContentType.LEXICAL
 )
 
 # Create a post with HTML content
 post = client.posts.create(
     title="HTML Post",
     content="<p>Hello, <strong>World!</strong></p>",
-    content_type="html",
-    status="published"
+    content_type=ContentType.HTML,
+    status=PostStatus.PUBLISHED
 )
 ```
 
 **Advanced Post Creation:**
 ```python
+from pyghost.enums import PostStatus, ContentType
+
 post = client.posts.create(
     title="Advanced Post",
     content="Post content here...",
-    content_type="lexical",
-    status="published",
+    content_type=ContentType.LEXICAL,
+    status=PostStatus.PUBLISHED,
     tags=["tutorial", "python"],
     authors=["author@example.com"],
     excerpt="This is a great post about PyGhost",
@@ -288,6 +292,8 @@ The Pages module manages static pages with similar functionality to posts.
 #### Creating Pages
 
 ```python
+from pyghost.enums import PageStatus
+
 # Create a basic page
 page = client.pages.create(
     title="About Us",
@@ -302,6 +308,7 @@ page = client.pages.create(
     title="Privacy Policy",
     html="<h1>Privacy Policy</h1><p>Your privacy is important...</p>",
     slug="privacy",
+    status=PageStatus.PUBLISHED,
     featured=True,
     visibility="public"
 )
@@ -336,13 +343,16 @@ The Tiers module manages subscription tiers and pricing.
 #### Creating Tiers
 
 ```python
+from pyghost.enums import Currency, TierVisibility
+
 # Create a basic paid tier
 tier = client.tiers.create(
     name="Premium Plan",
     description="Perfect for professionals",
     monthly_price=1999,  # $19.99 in cents
     yearly_price=19999,  # $199.99 in cents
-    currency="usd",
+    currency=Currency.USD,
+    visibility=TierVisibility.PUBLIC,
     benefits=[
         "Access to all premium content",
         "Priority support",
@@ -356,9 +366,8 @@ free_tier = client.tiers.create(
     description="Get started for free",
     monthly_price=0,
     yearly_price=0,
-    currency="usd",
-    benefits=["Access to free posts"],
-    type="free"
+    currency=Currency.USD,
+    benefits=["Access to free posts"]
 )
 ```
 
@@ -393,12 +402,15 @@ The Newsletters module manages email newsletter configuration and styling.
 #### Creating Newsletters
 
 ```python
+from pyghost.enums import NewsletterStatus, NewsletterSenderReplyTo
+
 # Create a newsletter with custom styling
 newsletter = client.newsletters.create(
     name="Weekly Digest",
     description="Our weekly roundup of content",
     sender_name="Editorial Team",
-    sender_reply_to="newsletter",
+    sender_reply_to=NewsletterSenderReplyTo.NEWSLETTER,
+    status=NewsletterStatus.ACTIVE,
     title_font_category="serif",
     title_alignment="center",
     show_badge=False,
@@ -443,17 +455,19 @@ The Offers module manages discount offers and promotional codes.
 #### Creating Offers
 
 ```python
+from pyghost.enums import OfferType, OfferDuration, OfferCadence, Currency
+
 # Create a percentage discount
 percent_offer = client.offers.create(
     name="Black Friday Sale",
     code="BLACKFRIDAY2024",
     display_title="50% Off Annual Plans",
     display_description="Limited time - 50% off all annual subscriptions",
-    type="percent",
+    type=OfferType.PERCENT,
     amount=50,  # 50% discount
-    duration="once",  # Apply to first payment only
+    duration=OfferDuration.ONCE,  # Apply to first payment only
     tier_id="tier_id",
-    cadence="year"
+    cadence=OfferCadence.YEAR
 )
 
 # Create a fixed amount discount
@@ -462,12 +476,12 @@ fixed_offer = client.offers.create(
     code="WELCOME10",
     display_title="$10 Off Your First Month",
     display_description="New customer special offer",
-    type="fixed",
+    type=OfferType.FIXED,
     amount=1000,  # $10.00 in cents
-    duration="once",
+    duration=OfferDuration.ONCE,
     tier_id="tier_id",
-    cadence="month",
-    currency="usd"
+    cadence=OfferCadence.MONTH,
+    currency=Currency.USD
 )
 ```
 
@@ -770,26 +784,28 @@ The Webhooks module manages event-driven webhooks for real-time integrations.
 #### Creating Webhooks
 
 ```python
+from pyghost.enums import WebhookEvent
+
 # Create a basic webhook
 webhook = client.webhooks.create(
-    event="post.published",
+    event=WebhookEvent.POST_PUBLISHED,
     target_url="https://example.com/webhook",
     name="Post Publication Hook"
 )
 
 # Create webhook with security
 secure_webhook = client.webhooks.create(
-    event="member.added",
+    event=WebhookEvent.MEMBER_ADDED,
     target_url="https://example.com/new-member",
     name="New Member Webhook",
     secret="your-secret-key",
     api_version="v5.0"
 )
 
-# Use convenience methods
+# Use convenience methods (accepts both enums and strings)
 post_hook = client.webhooks.create_post_webhook(
     "https://example.com/post-hook",
-    event="post.edited"
+    event=WebhookEvent.POST_EDITED
 )
 
 member_hook = client.webhooks.create_member_webhook(
@@ -951,10 +967,12 @@ lexical_content = {
     }
 }
 
+from pyghost.enums import ContentType
+
 post = client.posts.create(
     title="Lexical Post",
     content=json.dumps(lexical_content),
-    content_type="lexical"
+    content_type=ContentType.LEXICAL
 )
 ```
 
@@ -962,10 +980,13 @@ post = client.posts.create(
 For traditional HTML content:
 
 ```python
+from pyghost.enums import ContentType, PostStatus
+
 post = client.posts.create(
     title="HTML Post",
     content="<p>Hello, <strong>World!</strong></p>",
-    content_type="html"
+    content_type=ContentType.HTML,
+    status=PostStatus.PUBLISHED
 )
 ```
 

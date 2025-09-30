@@ -8,7 +8,7 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 
 setup(
     name="pyghost",
-    version="1.0.2",
+    version="1.0.3",
     author="PyGhost Contributors",
     author_email="pyghost@example.com",
     description="A modern, comprehensive Python wrapper for Ghost Admin API with full CRUD support",

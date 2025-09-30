@@ -36,11 +36,11 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/your-username/pyghost"
-Documentation = "https://github.com/your-username/pyghost#readme"
-Repository = "https://github.com/your-username/pyghost"
-"Bug Reports" = "https://github.com/your-username/pyghost/issues"
-Changelog = "https://github.com/your-username/pyghost/releases"
+Homepage = "https://github.com/adamfils/pyghost"
+Documentation = "https://github.com/adamfils/pyghost#readme"
+Repository = "https://github.com/adamfils/pyghost"
+"Bug Reports" = "https://github.com/adamfils/pyghost/issues"
+Changelog = "https://github.com/adamfils/pyghost/releases"
 
 [project.optional-dependencies]
 dev = [

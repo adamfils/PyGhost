@@ -101,7 +101,7 @@ def main() -> None:
         <li>Modular design</li>
         <li>Full error handling</li>
     </ul>
-    <p>Check out the <a href="https://github.com/your-username/pyghost">PyGhost repository</a> for more information!</p>
+    <p>Check out the <a href="https://github.com/adamfils/pyghost">PyGhost repository</a> for more information!</p>
     """
     
     try:

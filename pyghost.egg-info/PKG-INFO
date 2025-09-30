@@ -2,15 +2,15 @@ Metadata-Version: 2.4
 Name: pyghost
 Version: 1.0.2
 Summary: A modern, comprehensive Python wrapper for Ghost Admin API with full CRUD support
-Home-page: https://github.com/your-username/pyghost
+Home-page: https://github.com/adamfils/pyghost
 Author: PyGhost Contributors
 Author-email: PyGhost Contributors <pyghost@example.com>
 License: MIT
-Project-URL: Homepage, https://github.com/your-username/pyghost
-Project-URL: Documentation, https://github.com/your-username/pyghost#readme
-Project-URL: Repository, https://github.com/your-username/pyghost
-Project-URL: Bug Reports, https://github.com/your-username/pyghost/issues
-Project-URL: Changelog, https://github.com/your-username/pyghost/releases
+Project-URL: Homepage, https://github.com/adamfils/pyghost
+Project-URL: Documentation, https://github.com/adamfils/pyghost#readme
+Project-URL: Repository, https://github.com/adamfils/pyghost
+Project-URL: Bug Reports, https://github.com/adamfils/pyghost/issues
+Project-URL: Changelog, https://github.com/adamfils/pyghost/releases
 Keywords: ghost,cms,api,blog,publishing,content-management,webhooks,themes,members,newsletters
 Classifier: Development Status :: 5 - Production/Stable
 Classifier: Intended Audience :: Developers
@@ -1102,8 +1102,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Support 💬
 
 - **Documentation**: [Ghost Admin API Docs](https://docs.ghost.org/admin-api/)
-- **Issues**: [GitHub Issues](https://github.com/your-username/pyghost/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/your-username/pyghost/discussions)
+- **Issues**: [GitHub Issues](https://github.com/adamfils/pyghost/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/adamfils/pyghost/discussions)
 
 ## Roadmap 🗺️
 

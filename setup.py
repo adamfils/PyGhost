@@ -14,7 +14,7 @@ setup(
     description="A modern, comprehensive Python wrapper for Ghost Admin API with full CRUD support",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/your-username/pyghost",
+    url="https://github.com/adamfils/pyghost",
     packages=find_packages(),
     classifiers=[
         "Development Status :: 5 - Production/Stable",
@@ -37,10 +37,10 @@ setup(
     install_requires=requirements,
     keywords="ghost, cms, api, blog, publishing, content-management, webhooks, themes, members, newsletters",
     project_urls={
-        "Bug Reports": "https://github.com/your-username/pyghost/issues",
-        "Source": "https://github.com/your-username/pyghost",
-        "Documentation": "https://github.com/your-username/pyghost#readme",
-        "Changelog": "https://github.com/your-username/pyghost/releases",
+        "Bug Reports": "https://github.com/adamfils/pyghost/issues",
+        "Source": "https://github.com/adamfils/pyghost",
+        "Documentation": "https://github.com/adamfils/pyghost#readme",
+        "Changelog": "https://github.com/adamfils/pyghost/releases",
     },
     include_package_data=True,
     zip_safe=False,

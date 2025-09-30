@@ -54,7 +54,7 @@ def create_lexical_content(text: str) -> str:
     })
 
 
-def main():
+def main() -> None:
     # Configuration
     SITE_URL = "https://your-site.ghost.io"  # Replace with your Ghost site URL
     API_KEY = "your_key_id:your_secret_hex"  # Replace with your Admin API key

@@ -11,7 +11,9 @@ their roles, permissions, profiles, and invitation management.
 .. moduleauthor:: PyGhost Contributors
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
+
+from .enums import UserRole, UserStatus, get_enum_value
 
 
 class Users:
@@ -144,7 +146,7 @@ class Users:
                cover_image: Optional[str] = None,
                meta_title: Optional[str] = None,
                meta_description: Optional[str] = None,
-               roles: Optional[List[str]] = None,
+               roles: Optional[List[UserRole]] = None,
                **kwargs) -> Dict:
         """
         Update an existing user's profile and settings.
@@ -233,8 +235,8 @@ class Users:
         # Add roles (requires appropriate permissions)
         if roles is not None:
             user_data["roles"] = [
-                {"id": role_id} if isinstance(role_id, str) else role_id
-                for role_id in roles
+                {"id": get_enum_value(role)} if hasattr(role, 'value') else {"id": role}
+                for role in roles
             ]
 
         # Add any additional fields
@@ -336,7 +338,7 @@ class Users:
             >>> owners = client.users.get_owners()
             >>> print(f"Site has {len(owners)} owners")
         """
-        response = self.list(filter_="role:owner", include=include)
+        response = self.list(filter_=f"role:{UserRole.OWNER.value}", include=include)
         return response.get("users", [])
 
     def get_administrators(self, include: Optional[str] = None) -> List[Dict]:
@@ -354,7 +356,7 @@ class Users:
             >>> admins = client.users.get_administrators()
             >>> print(f"Site has {len(admins)} administrators")
         """
-        response = self.list(filter_="role:administrator", include=include)
+        response = self.list(filter_=f"role:{UserRole.ADMINISTRATOR.value}", include=include)
         return response.get("users", [])
 
     def get_editors(self, include: Optional[str] = None) -> List[Dict]:
@@ -372,7 +374,7 @@ class Users:
             >>> editors = client.users.get_editors()
             >>> print(f"Site has {len(editors)} editors")
         """
-        response = self.list(filter_="role:editor", include=include)
+        response = self.list(filter_=f"role:{UserRole.EDITOR.value}", include=include)
         return response.get("users", [])
 
     def get_authors(self, include: Optional[str] = None) -> List[Dict]:
@@ -391,7 +393,7 @@ class Users:
             >>> for author in authors:
             ...     print(f"{author['name']}: {author['count']['posts']} posts")
         """
-        response = self.list(filter_="role:author", include=include)
+        response = self.list(filter_=f"role:{UserRole.AUTHOR.value}", include=include)
         return response.get("users", [])
 
     def get_contributors(self, include: Optional[str] = None) -> List[Dict]:
@@ -409,7 +411,7 @@ class Users:
             >>> contributors = client.users.get_contributors()
             >>> print(f"Site has {len(contributors)} contributors")
         """
-        response = self.list(filter_="role:contributor", include=include)
+        response = self.list(filter_=f"role:{UserRole.CONTRIBUTOR.value}", include=include)
         return response.get("users", [])
 
     def get_active_users(self, include: Optional[str] = None) -> List[Dict]:
@@ -427,7 +429,7 @@ class Users:
             >>> active_users = client.users.get_active_users()
             >>> print(f"Site has {len(active_users)} active users")
         """
-        response = self.list(filter_="status:active", include=include)
+        response = self.list(filter_=f"status:{UserStatus.ACTIVE.value}", include=include)
         return response.get("users", [])
 
     def update_notification_settings(

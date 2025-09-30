@@ -446,7 +446,7 @@ def practical_usage_examples(uploaded_urls: List[str]):
         print(f"      '<img src=\"{url}\" alt=\"Uploaded image\" />'")
 
 
-def main():
+def main() -> None:
     """Main function to run all image examples."""
     print("🖼️  PyGhost Images Module Examples")
     print("=" * 60)

@@ -10,9 +10,10 @@ Newsletters define email settings, styling, and subscriber management options.
 .. moduleauthor:: PyGhost Contributors
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
 
 from .exceptions import ValidationError
+from .enums import NewsletterStatus, NewsletterVisibility, NewsletterSenderReplyTo, get_enum_value
 
 
 class Newsletters:
@@ -49,9 +50,9 @@ class Newsletters:
                description: Optional[str] = None,
                sender_name: Optional[str] = None,
                sender_email: Optional[str] = None,
-               sender_reply_to: str = "newsletter",
-               status: str = "active",
-               visibility: str = "members",
+               sender_reply_to: NewsletterSenderReplyTo = NewsletterSenderReplyTo.NEWSLETTER,
+               status: NewsletterStatus = NewsletterStatus.ACTIVE,
+               visibility: NewsletterVisibility = NewsletterVisibility.MEMBERS,
                subscribe_on_signup: bool = True,
                show_header_icon: bool = True,
                show_header_title: bool = True,
@@ -122,12 +123,17 @@ class Newsletters:
             When creating a newsletter with ``opt_in_existing=True``, all existing
             members will be automatically subscribed to the new newsletter.
         """
-        # Validate enum values
-        if sender_reply_to not in ["newsletter", "support"]:
-            raise ValidationError("sender_reply_to must be 'newsletter' or 'support'")
+        # Convert enums to string values
+        sender_reply_to_str = get_enum_value(sender_reply_to)
+        status_str = get_enum_value(status)
+        visibility_str = get_enum_value(visibility)
 
-        if status not in ["active", "archived"]:
-            raise ValidationError("status must be 'active' or 'archived'")
+        # Validate enum values
+        if sender_reply_to_str not in ["newsletter", "support"]:
+            raise ValidationError("sender_reply_to must be NewsletterSenderReplyTo.NEWSLETTER or NewsletterSenderReplyTo.SUPPORT")
+
+        if status_str not in ["active", "archived"]:
+            raise ValidationError("status must be NewsletterStatus.ACTIVE or NewsletterStatus.ARCHIVED")
 
         if title_font_category not in ["serif", "sans_serif"]:
             raise ValidationError("title_font_category must be 'serif' or 'sans_serif'")
@@ -137,9 +143,9 @@ class Newsletters:
 
         newsletter_data = {
             "name": name,
-            "sender_reply_to": sender_reply_to,
-            "status": status,
-            "visibility": visibility,
+            "sender_reply_to": sender_reply_to_str,
+            "status": status_str,
+            "visibility": visibility_str,
             "subscribe_on_signup": subscribe_on_signup,
             "show_header_icon": show_header_icon,
             "show_header_title": show_header_title,
@@ -240,8 +246,8 @@ class Newsletters:
                sender_name: Optional[str] = None,
                sender_email: Optional[str] = None,
                sender_reply_to: Optional[str] = None,
-               status: Optional[str] = None,
-               visibility: Optional[str] = None,
+               status: Optional[Union[NewsletterStatus, str]] = None,
+               visibility: Optional[Union[NewsletterVisibility, str]] = None,
                subscribe_on_signup: Optional[bool] = None,
                sort_order: Optional[int] = None,
                header_image: Optional[str] = None,
@@ -394,7 +400,7 @@ class Newsletters:
         Example:
             >>> archived_newsletter = client.newsletters.archive("newsletter_id")
         """
-        return self.update(newsletter_id, status="archived")
+        return self.update(newsletter_id, status=NewsletterStatus.ARCHIVED)
 
     def activate(self, newsletter_id: str) -> Dict:
         """
@@ -412,7 +418,7 @@ class Newsletters:
         Example:
             >>> active_newsletter = client.newsletters.activate("newsletter_id")
         """
-        return self.update(newsletter_id, status="active")
+        return self.update(newsletter_id, status=NewsletterStatus.ACTIVE)
 
     def get_default_newsletter(self) -> Optional[Dict]:
         """

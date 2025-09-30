@@ -13,6 +13,7 @@ their subscriptions, newsletter preferences, labels, and tier associations.
 from typing import Dict, List, Optional
 
 from .exceptions import ValidationError
+from .enums import MemberStatus
 
 
 class Members:
@@ -497,7 +498,7 @@ class Members:
             >>> paid_members = client.members.get_paid_members(include="tiers,subscriptions")
             >>> print(f"Found {len(paid_members)} paid members")
         """
-        response = self.list(filter_="status:paid", include=include)
+        response = self.list(filter_=f"status:{MemberStatus.PAID.value}", include=include)
         return response.get("members", [])
 
     def get_free_members(self, include: Optional[str] = None) -> List[Dict]:
@@ -515,7 +516,7 @@ class Members:
             >>> free_members = client.members.get_free_members()
             >>> print(f"Found {len(free_members)} free members")
         """
-        response = self.list(filter_="status:free", include=include)
+        response = self.list(filter_=f"status:{MemberStatus.FREE.value}", include=include)
         return response.get("members", [])
 
     def get_members_by_label(self, label_name: str, include: Optional[str] = None) -> List[Dict]:
@@ -552,8 +553,8 @@ class Members:
         """
         # Get counts for different member types
         all_members = self.list(limit=1)
-        paid_members = self.list(filter_="status:paid", limit=1)
-        free_members = self.list(filter_="status:free", limit=1)
+        paid_members = self.list(filter_=f"status:{MemberStatus.PAID.value}", limit=1)
+        free_members = self.list(filter_=f"status:{MemberStatus.FREE.value}", limit=1)
 
         total_count = all_members.get("meta", {}).get("pagination", {}).get("total", 0)
         paid_count = paid_members.get("meta", {}).get("pagination", {}).get("total", 0)

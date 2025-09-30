@@ -2,6 +2,7 @@ from typing import Dict, List, Optional, Union
 from datetime import datetime
 
 from .exceptions import ValidationError
+from .enums import PostStatus, ContentType, get_enum_value
 
 
 class Posts:
@@ -23,8 +24,8 @@ class Posts:
     def create(self,
                title: str,
                content: Optional[str] = None,
-               content_type: str = "lexical",
-               status: str = "draft",
+               content_type: Union[ContentType, str] = ContentType.LEXICAL,
+               status: Union[PostStatus, str] = PostStatus.DRAFT,
                tags: Optional[List[Union[str, Dict]]] = None,
                authors: Optional[List[Union[str, Dict]]] = None,
                excerpt: Optional[str] = None,
@@ -39,8 +40,8 @@ class Posts:
         Args:
             title: Post title (required)
             content: Post content (Lexical JSON string or HTML)
-            content_type: Content type ('lexical' or 'html')
-            status: Post status ('draft', 'published', 'scheduled')
+            content_type: Content type (ContentType.LEXICAL or ContentType.HTML)
+            status: Post status (PostStatus.DRAFT, PostStatus.PUBLISHED, etc.)
             tags: List of tag names/objects
             authors: List of author emails/IDs/objects
             excerpt: Post excerpt
@@ -53,20 +54,24 @@ class Posts:
         Returns:
             Created post data
         """
+        # Convert enums to string values
+        content_type_str = get_enum_value(content_type)
+        status_str = get_enum_value(status)
+
         post_data = {
             "title": title,
-            "status": status,
+            "status": status_str,
             "featured": featured
         }
 
         # Handle content based on type
         if content:
-            if content_type == "lexical":
+            if content_type_str == "lexical":
                 post_data["lexical"] = content
-            elif content_type == "html":
+            elif content_type_str == "html":
                 post_data["html"] = content
             else:
-                raise ValidationError("content_type must be 'lexical' or 'html'")
+                raise ValidationError("content_type must be ContentType.LEXICAL or ContentType.HTML")
 
         # Add optional fields
         if excerpt:
@@ -91,7 +96,7 @@ class Posts:
 
         # Determine endpoint params
         params = None
-        if content_type == "html":
+        if content_type_str == "html":
             params = {"source": "html"}
 
         response = self.client.post("posts/", {"posts": [post_data]}, params=params)
@@ -174,8 +179,8 @@ class Posts:
                updated_at: str,
                title: Optional[str] = None,
                content: Optional[str] = None,
-               content_type: Optional[str] = None,
-               status: Optional[str] = None,
+               content_type: Optional[Union[ContentType, str]] = None,
+               status: Optional[Union[PostStatus, str]] = None,
                tags: Optional[List[Union[str, Dict]]] = None,
                authors: Optional[List[Union[str, Dict]]] = None,
                **kwargs) -> Dict:
@@ -187,8 +192,8 @@ class Posts:
             updated_at: Current updated_at timestamp (for conflict resolution)
             title: New post title
             content: New post content
-            content_type: Content type ('lexical' or 'html')
-            status: New post status
+            content_type: Content type (ContentType.LEXICAL or ContentType.HTML)
+            status: New post status (PostStatus.DRAFT, PostStatus.PUBLISHED, etc.)
             tags: New tags list
             authors: New authors list
             **kwargs: Additional fields to update
@@ -202,18 +207,19 @@ class Posts:
             post_data["title"] = title
 
         if content is not None:
-            if content_type == "lexical":
+            content_type_str = get_enum_value(content_type) if content_type else None
+            if content_type_str == "lexical":
                 post_data["lexical"] = content
-            elif content_type == "html":
+            elif content_type_str == "html":
                 post_data["html"] = content
             elif content_type is None:
                 # Default to lexical if not specified
                 post_data["lexical"] = content
             else:
-                raise ValidationError("content_type must be 'lexical' or 'html'")
+                raise ValidationError("content_type must be ContentType.LEXICAL or ContentType.HTML")
 
         if status is not None:
-            post_data["status"] = status
+            post_data["status"] = get_enum_value(status)
 
         if tags is not None:
             post_data["tags"] = self._format_tags(tags)
@@ -226,7 +232,7 @@ class Posts:
 
         # Determine endpoint params
         params = None
-        if content_type == "html":
+        if content_type and get_enum_value(content_type) == "html":
             params = {"source": "html"}
 
         response = self.client.put(f"posts/{post_id}/", {"posts": [post_data]}, params=params)
@@ -243,7 +249,7 @@ class Posts:
         Returns:
             Updated post data
         """
-        return self.update(post_id, updated_at, status="published")
+        return self.update(post_id, updated_at, status=PostStatus.PUBLISHED)
 
     def schedule(self, post_id: str, updated_at: str, publish_at: Union[str, datetime]) -> Dict:
         """
@@ -260,7 +266,7 @@ class Posts:
         if isinstance(publish_at, datetime):
             publish_at = publish_at.isoformat()
 
-        return self.update(post_id, updated_at, status="scheduled", published_at=publish_at)
+        return self.update(post_id, updated_at, status=PostStatus.SCHEDULED, published_at=publish_at)
 
     def unpublish(self, post_id: str, updated_at: str) -> Dict:
         """
@@ -273,7 +279,7 @@ class Posts:
         Returns:
             Updated post data
         """
-        return self.update(post_id, updated_at, status="draft")
+        return self.update(post_id, updated_at, status=PostStatus.DRAFT)
 
     def delete(self, post_id: str) -> bool:
         """

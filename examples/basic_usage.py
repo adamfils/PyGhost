@@ -21,7 +21,7 @@ from pyghost import GhostClient
 from pyghost.exceptions import GhostAPIError, ValidationError
 
 
-def main():
+def main() -> None:
     # Configuration - replace with your actual values
     SITE_URL = "https://your-site.ghost.io"  # Replace with your Ghost site URL
     API_KEY = "your_key_id:your_secret_hex"  # Replace with your Admin API key

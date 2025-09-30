@@ -21,6 +21,7 @@ A modern, modular Python wrapper for the Ghost Admin API. PyGhost makes it incre
 - **Robust Error Handling**: Comprehensive exception handling
 - **JWT Authentication**: Secure token-based authentication
 - **Type Hints**: Full typing support for better development experience
+- **Type Safety**: Comprehensive enums for all fixed options with IDE autocompletion
 - **Sphinx Documentation**: Auto-generated API documentation support
 
 ## Installation 📦
@@ -40,11 +41,14 @@ client = GhostClient(
     admin_api_key="your_admin_key:your_secret"
 )
 
-# Create a new post
+# Create a new post with type-safe enums
+from pyghost.enums import PostStatus, ContentType
+
 post = client.posts.create(
     title="My First Post",
     html="<p>Hello, World!</p>",
-    status="published",
+    status=PostStatus.PUBLISHED,
+    content_type=ContentType.HTML,
     tags=["python", "ghost", "api"]
 )
 
@@ -55,12 +59,15 @@ page = client.pages.create(
     slug="about"
 )
 
-# Create a subscription tier
+# Create a subscription tier with type-safe enums
+from pyghost.enums import Currency, TierVisibility
+
 tier = client.tiers.create(
     name="Premium Plan",
     monthly_price=999,  # $9.99 in cents
     yearly_price=9999,  # $99.99 in cents
-    currency="usd",
+    currency=Currency.USD,
+    visibility=TierVisibility.PUBLIC,
     benefits=["Access to all content", "Priority support"]
 )
 
@@ -76,6 +83,82 @@ image_result = client.images.upload("path/to/image.jpg")
 
 print(f"Created post: {post['title']}, member: {member['name']}, image: {image_result['url']}")
 ```
+
+## Type-Safe Enums 🔒
+
+PyGhost provides comprehensive enums for all fixed options, ensuring type safety and preventing typos:
+
+```python
+from pyghost.enums import (
+    PostStatus, PageStatus, ContentType,
+    OfferType, OfferDuration, OfferStatus,
+    NewsletterStatus, NewsletterVisibility,
+    TierVisibility, Currency,
+    WebhookEvent, WebhookStatus,
+    MemberStatus, UserRole, UserStatus
+)
+
+# Create content with type-safe enums
+post = client.posts.create(
+    title="My Blog Post",
+    html="<p>Content here</p>",
+    status=PostStatus.PUBLISHED,
+    content_type=ContentType.HTML
+)
+
+# Create offers with enums
+offer = client.offers.create(
+    name="Black Friday Sale",
+    code="BLACKFRIDAY50",
+    type=OfferType.PERCENT,
+    amount=50,
+    duration=OfferDuration.ONCE,
+    tier="premium-tier-id"
+)
+
+# Create newsletters with enums
+newsletter = client.newsletters.create(
+    name="Weekly Updates",
+    status=NewsletterStatus.ACTIVE,
+    visibility=NewsletterVisibility.MEMBERS
+)
+
+# Create tiers with currency enums
+tier = client.tiers.create(
+    name="Pro Plan",
+    monthly_price=1999,  # $19.99
+    currency=Currency.USD,
+    visibility=TierVisibility.PUBLIC
+)
+
+# Create webhooks with event enums
+webhook = client.webhooks.create(
+    event=WebhookEvent.POST_PUBLISHED,
+    target_url="https://example.com/webhook"
+)
+
+# Filter users by role
+editors = client.users.get_editors()
+authors = client.users.get_authors()
+
+# Filter members by status
+paid_members = client.members.get_paid_members()
+free_members = client.members.get_free_members()
+```
+
+### Available Enums
+
+- **PostStatus**: `DRAFT`, `PUBLISHED`, `SCHEDULED`, `SENT`
+- **PageStatus**: `DRAFT`, `PUBLISHED`, `SCHEDULED`
+- **ContentType**: `LEXICAL`, `HTML`
+- **OfferType**: `PERCENT`, `FIXED`
+- **OfferDuration**: `ONCE`, `FOREVER`, `REPEATING`
+- **NewsletterStatus**: `ACTIVE`, `ARCHIVED`
+- **TierVisibility**: `PUBLIC`, `NONE`
+- **WebhookEvent**: `POST_ADDED`, `POST_DELETED`, `POST_PUBLISHED`, etc.
+- **MemberStatus**: `FREE`, `PAID`, `COMPED`
+- **UserRole**: `OWNER`, `ADMINISTRATOR`, `EDITOR`, `AUTHOR`, `CONTRIBUTOR`
+- **Currency**: `USD`, `EUR`, `GBP`, `CAD`, `AUD`, etc.
 
 ## Authentication 🔐
 

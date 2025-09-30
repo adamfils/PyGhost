@@ -73,7 +73,7 @@ def create_newsletter_examples():
         return None, None, None
 
 
-def list_newsletters_examples():
+def list_newsletters_examples() -> None:
     """Demonstrate different ways to list newsletters"""
     print("\n=== Listing Newsletters ===")
     
@@ -102,7 +102,7 @@ def list_newsletters_examples():
         print(f"❌ Error listing newsletters: {e}")
 
 
-def update_newsletter_examples():
+def update_newsletter_examples() -> None:
     """Demonstrate updating newsletter configuration"""
     print("\n=== Updating Newsletters ===")
     
@@ -138,7 +138,7 @@ def update_newsletter_examples():
         print(f"❌ Error updating newsletter: {e}")
 
 
-def newsletter_management_examples():
+def newsletter_management_examples() -> None:
     """Demonstrate newsletter management operations"""
     print("\n=== Newsletter Management ===")
     
@@ -243,7 +243,7 @@ def styling_examples():
         return None, None
 
 
-def sender_configuration_examples():
+def sender_configuration_examples() -> None:
     """Demonstrate sender email configuration"""
     print("\n=== Sender Configuration ===")
     
@@ -281,7 +281,7 @@ def sender_configuration_examples():
         print(f"❌ Error configuring sender: {e}")
 
 
-def newsletter_analytics_examples():
+def newsletter_analytics_examples() -> None:
     """Demonstrate newsletter configuration analysis"""
     print("\n=== Newsletter Configuration Analysis ===")
     
@@ -332,7 +332,7 @@ def newsletter_analytics_examples():
         print(f"❌ Error in newsletter analysis: {e}")
 
 
-def cleanup_examples():
+def cleanup_examples() -> None:
     """Clean up example newsletters"""
     print("\n=== Cleanup ===")
     
@@ -356,7 +356,7 @@ def cleanup_examples():
         print(f"❌ Error during cleanup: {e}")
 
 
-def main():
+def main() -> None:
     """Run all newsletter examples"""
     print("🚀 PyGhost Newsletters Module Examples")
     print("=" * 40)

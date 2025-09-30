@@ -18,7 +18,7 @@ ADMIN_API_KEY = os.getenv("GHOST_ADMIN_API_KEY", "your_key:your_secret")
 client = GhostClient(site_url=SITE_URL, admin_api_key=ADMIN_API_KEY)
 
 
-def create_page_examples():
+def create_page_examples() -> None:
     """Demonstrate creating different types of pages"""
     print("=== Creating Pages ===")
     
@@ -63,7 +63,7 @@ def create_page_examples():
         return None, None, None
 
 
-def list_pages_examples():
+def list_pages_examples() -> None:
     """Demonstrate different ways to list pages"""
     print("\n=== Listing Pages ===")
     
@@ -90,7 +90,7 @@ def list_pages_examples():
         print(f"❌ Error listing pages: {e}")
 
 
-def update_page_examples():
+def update_page_examples() -> None:
     """Demonstrate updating pages"""
     print("\n=== Updating Pages ===")
     
@@ -126,7 +126,7 @@ def update_page_examples():
         print(f"❌ Error updating page: {e}")
 
 
-def publish_schedule_examples():
+def publish_schedule_examples() -> None:
     """Demonstrate publishing and scheduling pages"""
     print("\n=== Publishing and Scheduling ===")
     
@@ -168,7 +168,7 @@ def publish_schedule_examples():
         print(f"❌ Error with publishing/scheduling: {e}")
 
 
-def advanced_page_operations():
+def advanced_page_operations() -> None:
     """Demonstrate advanced page operations"""
     print("\n=== Advanced Operations ===")
     
@@ -200,7 +200,7 @@ def advanced_page_operations():
         print(f"❌ Error in advanced operations: {e}")
 
 
-def cleanup_examples():
+def cleanup_examples() -> None:
     """Clean up example pages"""
     print("\n=== Cleanup ===")
     
@@ -219,7 +219,7 @@ def cleanup_examples():
         print(f"❌ Error during cleanup: {e}")
 
 
-def main():
+def main() -> None:
     """Run all page examples"""
     print("🚀 PyGhost Pages Module Examples")
     print("=" * 40)

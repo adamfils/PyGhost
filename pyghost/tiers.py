@@ -13,6 +13,7 @@ Tiers define different membership levels with associated benefits and pricing op
 from typing import Dict, List, Optional
 
 from .exceptions import ValidationError
+from .enums import TierVisibility, Currency, get_enum_value
 
 
 class Tiers:
@@ -51,9 +52,9 @@ class Tiers:
                description: Optional[str] = None,
                monthly_price: Optional[int] = None,
                yearly_price: Optional[int] = None,
-               currency: str = "usd",
+               currency: Currency = Currency.USD,
                benefits: Optional[List[str]] = None,
-               visibility: str = "public",
+               visibility: TierVisibility = TierVisibility.PUBLIC,
                welcome_page_url: Optional[str] = None,
                **kwargs) -> Dict:
         """
@@ -67,12 +68,12 @@ class Tiers:
         :type monthly_price: int, optional
         :param yearly_price: Yearly price in smallest currency unit (e.g., cents)
         :type yearly_price: int, optional
-        :param currency: Currency code (ISO 4217, e.g., 'usd', 'eur')
-        :type currency: str
+        :param currency: Currency code (ISO 4217)
+        :type currency: Currency
         :param benefits: List of benefit descriptions
         :type benefits: List[str], optional
-        :param visibility: Tier visibility ('public' or 'none')
-        :type visibility: str
+        :param visibility: Tier visibility
+        :type visibility: TierVisibility
         :param welcome_page_url: URL for welcome page after subscription
         :type welcome_page_url: str, optional
         :param kwargs: Additional tier fields
@@ -98,13 +99,17 @@ class Tiers:
             Prices should be specified in the smallest currency unit (e.g., cents for USD).
             For example, $9.99 should be passed as 999.
         """
-        if visibility not in ["public", "none"]:
-            raise ValidationError("visibility must be 'public' or 'none'")
+        # Convert enums to string values
+        currency_str = get_enum_value(currency)
+        visibility_str = get_enum_value(visibility)
+
+        if visibility_str not in ["public", "none"]:
+            raise ValidationError("visibility must be TierVisibility.PUBLIC or TierVisibility.NONE")
 
         tier_data = {
             "name": name,
-            "currency": currency,
-            "visibility": visibility,
+            "currency": currency_str,
+            "visibility": visibility_str,
             "active": True  # New tiers are active by default
         }
 

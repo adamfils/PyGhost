@@ -318,7 +318,7 @@ def cleanup_test_members(client: GhostClient, member_ids: List[str]):
             print(f"⚠️  Could not delete member {member_id}: {e}")
 
 
-def main():
+def main() -> None:
     """Main function to run all member examples."""
     print("🎯 PyGhost Members Module Examples")
     print("=" * 60)

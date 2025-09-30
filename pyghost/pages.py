@@ -13,6 +13,7 @@ Pages are similar to posts but are typically used for static content like About,
 from typing import Dict, List, Optional, Union
 
 from .exceptions import ValidationError
+from .enums import PageStatus, ContentType, get_enum_value
 
 
 class Pages:
@@ -46,8 +47,8 @@ class Pages:
     def create(self,
                title: str,
                content: Optional[str] = None,
-               content_type: str = "lexical",
-               status: str = "draft",
+               content_type: Union[ContentType, str] = ContentType.LEXICAL,
+               status: Union[PageStatus, str] = PageStatus.DRAFT,
                tags: Optional[List[Union[str, Dict]]] = None,
                authors: Optional[List[Union[str, Dict]]] = None,
                excerpt: Optional[str] = None,
@@ -97,20 +98,24 @@ class Pages:
             ...     status="published"
             ... )
         """
+        # Convert enums to string values
+        content_type_str = get_enum_value(content_type)
+        status_str = get_enum_value(status)
+
         page_data = {
             "title": title,
-            "status": status,
+            "status": status_str,
             "featured": featured
         }
 
         # Handle content based on type
         if content:
-            if content_type == "lexical":
+            if content_type_str == "lexical":
                 page_data["lexical"] = content
-            elif content_type == "html":
+            elif content_type_str == "html":
                 page_data["html"] = content
             else:
-                raise ValidationError("content_type must be 'lexical' or 'html'")
+                raise ValidationError("content_type must be ContentType.LEXICAL or ContentType.HTML")
 
         # Add optional fields
         if excerpt:
@@ -135,7 +140,7 @@ class Pages:
 
         # Determine endpoint params
         params = None
-        if content_type == "html":
+        if content_type_str == "html":
             params = {"source": "html"}
 
         response = self.client.post("pages/", {"pages": [page_data]}, params=params)
@@ -239,8 +244,8 @@ class Pages:
                updated_at: str,
                title: Optional[str] = None,
                content: Optional[str] = None,
-               content_type: Optional[str] = None,
-               status: Optional[str] = None,
+               content_type: Optional[Union[ContentType, str]] = None,
+               status: Optional[Union[PageStatus, str]] = None,
                tags: Optional[List[Union[str, Dict]]] = None,
                authors: Optional[List[Union[str, Dict]]] = None,
                **kwargs) -> Dict:
@@ -255,10 +260,10 @@ class Pages:
         :type title: str, optional
         :param content: New page content
         :type content: str, optional
-        :param content_type: Content type ('lexical' or 'html')
-        :type content_type: str, optional
-        :param status: New page status
-        :type status: str, optional
+        :param content_type: Content type (ContentType.LEXICAL or ContentType.HTML)
+        :type content_type: Union[ContentType, str], optional
+        :param status: New page status (PageStatus.DRAFT, PageStatus.PUBLISHED, etc.)
+        :type status: Union[PageStatus, str], optional
         :param tags: New tags list
         :type tags: List[Union[str, Dict]], optional
         :param authors: New authors list
@@ -284,18 +289,19 @@ class Pages:
             page_data["title"] = title
 
         if content is not None:
-            if content_type == "lexical":
+            content_type_str = get_enum_value(content_type) if content_type else None
+            if content_type_str == "lexical":
                 page_data["lexical"] = content
-            elif content_type == "html":
+            elif content_type_str == "html":
                 page_data["html"] = content
             elif content_type is None:
                 # Default to lexical if not specified
                 page_data["lexical"] = content
             else:
-                raise ValidationError("content_type must be 'lexical' or 'html'")
+                raise ValidationError("content_type must be ContentType.LEXICAL or ContentType.HTML")
 
         if status is not None:
-            page_data["status"] = status
+            page_data["status"] = get_enum_value(status)
 
         if tags is not None:
             page_data["tags"] = self._format_tags(tags)
@@ -330,7 +336,7 @@ class Pages:
         Example:
             >>> published_page = client.pages.publish("page_id", "2024-01-01T00:00:00.000Z")
         """
-        return self.update(page_id, updated_at, status="published")
+        return self.update(page_id, updated_at, status=PageStatus.PUBLISHED)
 
     def unpublish(self, page_id: str, updated_at: str) -> Dict:
         """
@@ -348,7 +354,7 @@ class Pages:
         Example:
             >>> draft_page = client.pages.unpublish("page_id", "2024-01-01T00:00:00.000Z")
         """
-        return self.update(page_id, updated_at, status="draft")
+        return self.update(page_id, updated_at, status=PageStatus.DRAFT)
 
     def delete(self, page_id: str) -> bool:
         """

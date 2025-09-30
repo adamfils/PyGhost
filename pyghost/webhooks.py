@@ -10,7 +10,9 @@ webhook creation, updating, deletion, and event management.
 .. moduleauthor:: PyGhost Contributors
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
+
+from .enums import WebhookEvent, WebhookStatus, get_enum_value
 
 
 class Webhooks:
@@ -47,14 +49,14 @@ class Webhooks:
         """
         self.client = client
 
-    def create(self, event: str, target_url: str, name: Optional[str] = None,
+    def create(self, event: Union[WebhookEvent, str], target_url: str, name: Optional[str] = None,
                secret: Optional[str] = None, api_version: Optional[str] = None,
                integration_id: Optional[str] = None) -> Dict:
         """
         Create a new webhook.
 
         :param event: The event that triggers the webhook
-        :type event: str
+        :type event: Union[WebhookEvent, str]
         :param target_url: The URL to send the webhook payload to
         :type target_url: str
         :param name: Optional name for the webhook
@@ -85,8 +87,11 @@ class Webhooks:
         if not target_url:
             raise ValueError("Target URL cannot be empty")
 
+        # Convert enum to string value
+        event_str = get_enum_value(event)
+
         webhook_data = {
-            "event": event,
+            "event": event_str,
             "target_url": target_url
         }
 
@@ -343,7 +348,7 @@ class Webhooks:
             >>> active_webhooks = client.webhooks.get_active_webhooks()
             >>> print(f"Found {len(active_webhooks)} active webhooks")
         """
-        response = self.list(filter_="status:available")
+        response = self.list(filter_=f"status:{WebhookStatus.AVAILABLE.value}")
         return response.get("webhooks", [])
 
     def get_webhook_statistics(self) -> Dict:
@@ -364,7 +369,7 @@ class Webhooks:
 
         stats = {
             "total": len(webhooks),
-            "active": len([w for w in webhooks if w.get("status") == "available"]),
+            "active": len([w for w in webhooks if w.get("status") == WebhookStatus.AVAILABLE.value]),
             "events": {},
             "last_triggered": None
         }
@@ -382,7 +387,7 @@ class Webhooks:
 
         return stats
 
-    def create_post_webhook(self, target_url: str, event: str = "post.published",
+    def create_post_webhook(self, target_url: str, event: Union[WebhookEvent, str] = "post.published",
                             name: Optional[str] = None, secret: Optional[str] = None) -> Dict:
         """
         Convenience method to create a post-related webhook.
@@ -390,7 +395,7 @@ class Webhooks:
         :param target_url: The URL to send the webhook payload to
         :type target_url: str
         :param event: The post event type (default: "post.published")
-        :type event: str
+        :type event: Union[WebhookEvent, str]
         :param name: Optional name for the webhook
         :type name: str, optional
         :param secret: Optional secret for webhook verification
@@ -418,7 +423,7 @@ class Webhooks:
             secret=secret
         )
 
-    def create_member_webhook(self, target_url: str, event: str = "member.added",
+    def create_member_webhook(self, target_url: str, event: Union[WebhookEvent, str] = "member.added",
                               name: Optional[str] = None, secret: Optional[str] = None) -> Dict:
         """
         Convenience method to create a member-related webhook.
@@ -426,7 +431,7 @@ class Webhooks:
         :param target_url: The URL to send the webhook payload to
         :type target_url: str
         :param event: The member event type (default: "member.added")
-        :type event: str
+        :type event: Union[WebhookEvent, str]
         :param name: Optional name for the webhook
         :type name: str, optional
         :param secret: Optional secret for webhook verification

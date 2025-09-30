@@ -13,6 +13,7 @@ Offers allow creating discount codes for subscription tiers with various pricing
 from typing import Dict, List, Optional, Union
 
 from .exceptions import ValidationError
+from .enums import OfferType, OfferDuration, OfferStatus, OfferCadence, Currency, get_enum_value
 
 
 class Offers:
@@ -53,12 +54,12 @@ class Offers:
                code: str,
                display_title: str,
                display_description: str,
-               type: str,
+               type: Union[OfferType, str],
                amount: Union[int, float],
-               duration: str,
+               duration: Union[OfferDuration, str],
                tier_id: str,
-               cadence: str = "month",
-               currency: Optional[str] = None,
+               cadence: Union[OfferCadence, str] = OfferCadence.MONTH,
+               currency: Optional[Union[Currency, str]] = None,
                currency_restriction: bool = False,
                duration_in_months: Optional[int] = None,
                **kwargs) -> Dict:
@@ -73,8 +74,8 @@ class Offers:
         :type display_title: str
         :param display_description: Public display description
         :type display_description: str
-        :param type: Discount type ('percent' or 'fixed')
-        :type type: str
+        :param type: Discount type (OfferType.PERCENT or OfferType.FIXED)
+        :type type: Union[OfferType, str]
         :param amount: Discount amount (percentage or fixed amount)
         :type amount: Union[int, float]
         :param duration: Duration type ('once', 'forever', 'repeating')
@@ -132,22 +133,28 @@ class Offers:
             - Duration ``"forever"`` applies to all payments
             - Duration ``"repeating"`` applies for specified months
         """
+        # Convert enums to string values
+        type_str = get_enum_value(type)
+        duration_str = get_enum_value(duration)
+        cadence_str = get_enum_value(cadence)
+        currency_str = get_enum_value(currency) if currency else None
+
         # Validate required enum values
-        if type not in ["percent", "fixed"]:
-            raise ValidationError("type must be 'percent' or 'fixed'")
+        if type_str not in ["percent", "fixed"]:
+            raise ValidationError("type must be OfferType.PERCENT or OfferType.FIXED")
 
-        if duration not in ["once", "forever", "repeating"]:
-            raise ValidationError("duration must be 'once', 'forever', or 'repeating'")
+        if duration_str not in ["once", "forever", "repeating"]:
+            raise ValidationError("duration must be OfferDuration.ONCE, OfferDuration.FOREVER, or OfferDuration.REPEATING")
 
-        if cadence not in ["month", "year"]:
-            raise ValidationError("cadence must be 'month' or 'year'")
+        if cadence_str not in ["month", "year"]:
+            raise ValidationError("cadence must be OfferCadence.MONTH or OfferCadence.YEAR")
 
         # Validate fixed discount requirements
-        if type == "fixed" and not currency:
+        if type_str == "fixed" and not currency_str:
             raise ValidationError("currency is required for fixed discount type")
 
         # Validate repeating duration requirements
-        if duration == "repeating" and duration_in_months is None:
+        if duration_str == "repeating" and duration_in_months is None:
             raise ValidationError("duration_in_months is required for repeating duration")
 
         offer_data = {
@@ -155,18 +162,18 @@ class Offers:
             "code": code,
             "display_title": display_title,
             "display_description": display_description,
-            "type": type,
+            "type": type_str,
             "amount": amount,
-            "duration": duration,
-            "cadence": cadence,
+            "duration": duration_str,
+            "cadence": cadence_str,
             "currency_restriction": currency_restriction,
-            "status": "active",  # New offers are active by default
+            "status": OfferStatus.ACTIVE.value,  # New offers are active by default
             "tier": {"id": tier_id}
         }
 
         # Add optional fields
-        if currency:
-            offer_data["currency"] = currency
+        if currency_str:
+            offer_data["currency"] = currency_str
         if duration_in_months is not None:
             offer_data["duration_in_months"] = duration_in_months
 
@@ -266,7 +273,7 @@ class Offers:
                currency: Optional[str] = None,
                currency_restriction: Optional[bool] = None,
                duration_in_months: Optional[int] = None,
-               status: Optional[str] = None,
+               status: Optional[Union[OfferStatus, str]] = None,
                **kwargs) -> Dict:
         """
         Update an existing offer.
@@ -380,7 +387,7 @@ class Offers:
         Example:
             >>> archived_offer = client.offers.archive("offer_id")
         """
-        return self.update(offer_id, status="archived")
+        return self.update(offer_id, status=OfferStatus.ARCHIVED)
 
     def activate(self, offer_id: str) -> Dict:
         """
@@ -398,7 +405,7 @@ class Offers:
         Example:
             >>> active_offer = client.offers.activate("offer_id")
         """
-        return self.update(offer_id, status="active")
+        return self.update(offer_id, status=OfferStatus.ACTIVE)
 
     def get_by_code(self, code: str) -> Optional[Dict]:
         """

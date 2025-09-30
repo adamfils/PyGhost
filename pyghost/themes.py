@@ -133,7 +133,7 @@ class Themes:
             raise ValueError("Theme name cannot be empty")
 
         endpoint = f"themes/{theme_name}/activate"
-        
+
         response = self.client.put(endpoint)
         return response.get('themes', [{}])[0]
 
@@ -153,7 +153,7 @@ class Themes:
         # Note: Ghost API doesn't have a direct endpoint to list themes
         # This is a utility method that would need to be implemented
         # based on site configuration or other available endpoints
-        
+
         # For now, return None as this endpoint may not be available
         # in the current Ghost Admin API
         return None

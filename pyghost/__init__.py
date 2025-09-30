@@ -44,7 +44,7 @@ from .enums import (
     get_enum_value
 )
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __author__ = "PyGhost Contributors"
 __all__ = [
     "GhostClient",

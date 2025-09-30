@@ -46,7 +46,7 @@ from pyghost.enums import PostStatus, ContentType
 
 post = client.posts.create(
     title="My First Post",
-    html="<p>Hello, World!</p>",
+    content="<p>Hello, World!</p>",
     status=PostStatus.PUBLISHED,
     content_type=ContentType.HTML,
     tags=["python", "ghost", "api"]
@@ -55,7 +55,7 @@ post = client.posts.create(
 # Create a page
 page = client.pages.create(
     title="About Us",
-    html="<h1>About Our Company</h1><p>We are...</p>",
+    content="<h1>About Our Company</h1><p>We are...</p>",
     slug="about"
 )
 
@@ -101,7 +101,7 @@ from pyghost.enums import (
 # Create content with type-safe enums
 post = client.posts.create(
     title="My Blog Post",
-    html="<p>Content here</p>",
+    content="<p>Content here</p>",
     status=PostStatus.PUBLISHED,
     content_type=ContentType.HTML
 )
@@ -297,7 +297,7 @@ from pyghost.enums import PageStatus
 # Create a basic page
 page = client.pages.create(
     title="About Us",
-    html="<h1>About Our Company</h1><p>We are a leading...</p>",
+    content="<h1>About Our Company</h1><p>We are a leading...</p>",
     slug="about",
     meta_title="About Us - Company Information",
     meta_description="Learn more about our company"
@@ -306,7 +306,7 @@ page = client.pages.create(
 # Create a page with custom settings
 page = client.pages.create(
     title="Privacy Policy",
-    html="<h1>Privacy Policy</h1><p>Your privacy is important...</p>",
+    content="<h1>Privacy Policy</h1><p>Your privacy is important...</p>",
     slug="privacy",
     status=PageStatus.PUBLISHED,
     featured=True,
